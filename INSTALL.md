@@ -123,7 +123,7 @@ A clone of the repository is a complete install: the programs are bundled, so th
 2. Run step 2 again in **each** project. The agents' instructions are copied into the project when you wire it, and only this rewrites them.
 3. Start a new session in the host: in Kiro, a new chat session with the `dw` agent (Kiro restarts `workflow-bus` by itself when its configuration changes); in Claude Code, a new session; Codex, start it again.
 
-A project you leave out at step 2 keeps the old files: the conductor's `dw_start` then refuses new runs and names the command to run. On Windows, a clone made before 2026-12-08 needs [one more step](#from-a-git-clone-on-windows), once.
+A project you leave out at step 2 keeps the old files: the conductor's `dw_start` then refuses new runs and names the command to run. On Windows, a clone made before the repository had `.gitattributes` (cdw 0.2.0, or 0.2.1 as first published) needs [one more step](#from-a-git-clone-on-windows), once.
 
 ## Agent hosts (host mode)
 
@@ -272,7 +272,7 @@ Then follow the steps of your host: [Kiro IDE](#kiro-ide), [Claude Code](#claude
 - Do not run `install.ps1` from the clone. It would install a second copy into `%USERPROFILE%\.cdw\app`, and Windows PowerShell's default execution policy refuses to run a script file.
 - The project's files point at the clone: `.kiro\settings\mcp.json` runs `$HOME\cdw\dist\dw\mcp.js` with the node that ran `dw host`.
 - The repository's `.gitattributes` turns off line-ending conversion, so a clone holds the same bytes as the installer's archive.
-- A clone made before `.gitattributes` came in (cdw 0.2.0, or 0.2.1 before 2026-12-08) keeps its converted files after `git pull`, and a later pull can refuse to overwrite them. Run once, after the pull: `git -C $HOME\cdw rm -rq --cached .` then `git -C $HOME\cdw reset -q --hard`. Every tracked file is written again as published; untracked files stay.
+- A clone made before `.gitattributes` came in (cdw 0.2.0, or 0.2.1 as first published) keeps its converted files after `git pull`, and a later pull can refuse to overwrite them. Run once, after the pull: `git -C $HOME\cdw rm -rq --cached .` then `git -C $HOME\cdw reset -q --hard`. Every tracked file is written again as published; untracked files stay. Not sure which version you cloned? The two commands are safe on any clone you have not edited.
 
 ### What differs on Windows
 
