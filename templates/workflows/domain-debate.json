@@ -1,0 +1,161 @@
+{
+  "id": "domain-debate",
+  "name": "Business-framed design decision",
+  "description": "A change to how people use a system, decided in two documents, each challenged in one round by the roles its work needs. First the direction, from the requirement and the domain pages alone, independent of the code: the Business Analyst writes the change as its actors live it and every point the solution must settle, numbered H<n> (each behaviour asked for and each decision the new flow needs, with who or what could decide each piece of data and when), and the way the business takes through them; the Advocate and the Skeptic each list their own before reading it, then challenge it. The decisions only the business can make go to the user. Then the decision record, from the code: the Synthesizer writes who decides what and how the system carries each point, the Advocate and the Skeptic check it against the code, without the business view. Every decision D<n> traces to the direction's points, and each point is settled or deferred with its reason.",
+  "whenToUse": "A change to a business flow in a system people use (a step, a status, a rule, a screen, who acts or who decides), where the solution must say who decides what and not only how the code does it. Give the requirement in the business's terms (what each actor does and sees), not the mechanism. The direction is chosen from the project's domain pages (type: domain) alone: build them with domain-build first. Hand direction.md to feature-delivery with --artifact when it is time to build.",
+  "requestTypes": [
+    "domain-debate",
+    "business-design",
+    "flow-change",
+    "business-change"
+  ],
+  "team": [
+    {
+      "id": "Analyst",
+      "agent": "business-analyst"
+    },
+    {
+      "id": "Advocate",
+      "agent": "advocate"
+    },
+    {
+      "id": "Skeptic",
+      "agent": "skeptic"
+    },
+    {
+      "id": "Synthesizer",
+      "agent": "synthesizer"
+    }
+  ],
+  "texts": {
+    "direction-guide": "## The direction\n\nThe direction is the change as the people who use the system live it, and the way the business takes, decided before any mechanism is chosen. It is written from the requirement and the domain pages alone and names nothing of the code. Use the business's words. Every later document traces to its points.\n\n1. **The change in the business's terms**: in one paragraph, who does what differently after the change, and why the business wants it. What the requirement leaves open stays open. Name each business function the change touches by the code link its domain page gives (`#codelink/<area>/<function>`, under Code references): it is the business's name for the function, not code, and the record reaches the code by searching for it.\n2. **Actors and journeys**: each actor the change touches (a role in the organization, not a person), and their journey before and after the change, step by step: what they see, what they choose, what they answer for, who acts next. Include the exits (return, reject, cancel, recall) and the variants (by type, amount, outcome) the change meets.\n3. **Decision points**: one per thing the solution must settle:\n   - each behaviour the requirement asks of the flow;\n   - each decision the new or changed flow needs: a piece of data or a choice that someone or something must decide. For every element the change adds or alters (a step, a task, a status, an action, a screen, a field, a notice, a deadline), list what an element of that kind carries in this system, from the domain pages' decision rights for that kind (a step or a task carries who acts on it, by when, what they may do and who is told; a record carries who creates it and who may change each field; a notice carries who receives it and when), and make each one a point. An element the change adds while the flow runs, rather than one configured in advance, is where decisions are most often missed: what was chosen in advance for the other elements does not exist for it.\n   For each decision point give: what is decided; the options, each a decider this system uses for such a decision: a user (which role, on which screen, at which moment), a rule (its inputs, and who keeps it), a setting (who sets it, in advance, where) or derived (from which data); what each option means for the actors: who is accountable, their effort, the separation of duties (may the same person decide and check?), the audit trail; and what settles the point: the requirement, a business rule (cite its domain page), a decision the user already took, or nothing yet. A decision the user already took is carried whole, in the user's words: it is not an option to weigh again, and a part of it the team finds unneeded or costly stays in and goes under Open decisions with the reason and the cost, for the user to drop.\n4. **Approach**: the way the business takes through the decision points: for each point the option chosen and why the others lose, or that it is open. Where points depend on each other, give the two or three coherent ways as wholes before choosing.\n5. **How the business works today**: for each point, how the current flow decides the same thing (cite the domain page), and whether that still holds after the change. What happens in the current flow does not settle a point of the new flow, and a pattern seen in the data (the same person usually does both) is not a rule. A point no domain page tells is a question for the business, or a subject the domain pages lack: report it in your knowledge as missing.\n6. **Open decisions**: every decision point nothing settles, with its options and your recommendation, worded so a business owner can answer without reading code. Return each in `blockingQuestions` too: the user is asked before the record is written.\n\nNumber the points H1, H2, … and return every point of section 3 in `points` (`tracesTo` empty: the direction is the first level). Number them with whole numbers through the whole document, never inside a section (H3.1, H3a): the engine reads only H<n>, and any other id costs a round.\n\nReviewers: before you open the draft, write your own list from the requirement and the domain pages. Advocate: the approach you would propose for each decision the change needs. Skeptic: each actor's journey through the change and the decisions it raises. Then compare. A decision the new flow needs that no point names, an option the points leave out, a decision point settled by today's mechanism or by what happens today instead of by who decides it, a pattern in the data presented as a rule, a decision only the business can make that is not under Open decisions, or a point that narrows, reinterprets or drops a part of a decision the user already took, is a major issue."
+  },
+  "context": {
+    "L0": [
+      "brief",
+      "team"
+    ],
+    "L1": [
+      "decisions",
+      "knowledge:type=perspective"
+    ]
+  },
+  "phases": [
+    {
+      "kind": "synthesize",
+      "id": "direction",
+      "title": "Direction",
+      "goal": "Decide where the change goes in the users' and the business's terms before anyone proposes a mechanism, following text:direction-guide: the actors and their journeys before and after, every point the solution must settle (each behaviour asked and each decision the new flow needs, with who could decide it and when), the way the business takes through them, how the business works today, and the decisions only the business can make. The Advocate and the Skeptic each write their own list first, then challenge the draft.",
+      "owner": "Analyst",
+      "reviewers": [
+        "Advocate",
+        "Skeptic"
+      ],
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
+      "artifact": {
+        "name": "direction.md",
+        "sections": [
+          "The change in the business's terms",
+          "Actors and journeys",
+          "Decision points",
+          "Approach",
+          "How the business works today",
+          "Open decisions"
+        ]
+      },
+      "instructions": [
+        "Work from the requirement and the domain pages only: do not read the code, the code pages or the database. Cite the domain page for each statement about how the business works today. What an approach costs in the code is the record's to weigh, not this phase's.",
+        "Number the points H1, H2, … in the document and return each in `points`."
+      ],
+      "context": {
+        "L1": [
+          "text:direction-guide",
+          "knowledge:type=domain"
+        ],
+        "L2": [
+          "knowledge:type=decision"
+        ]
+      },
+      "trace": {
+        "prefix": "H"
+      },
+      "mayNeed": [
+        "compliance"
+      ]
+    },
+    {
+      "kind": "escalate",
+      "id": "decide",
+      "title": "Decide",
+      "goal": "Bring the user the decision points only the business can settle (who decides a piece of data in the new flow, when neither the requirement nor a business rule settles it), each with its options and the team's recommendation, and the trade-offs that depend on business priorities."
+    },
+    {
+      "kind": "synthesize",
+      "id": "record",
+      "title": "Decision record",
+      "goal": "Write the decision record from the direction, the user's decisions and the code. 'Who decides what' is a table with one row per decision point of the direction: the decision, who decides it (a user role at a moment on a screen, a rule and who keeps it, a setting and who sets it, or derived from which data), when, and whether the user decided it or the team assumed it. 'Mechanism' says, for each point, how the system carries it: what changes where (the parts, the data, the settings, the screens), with evidence from the code and the data. The direction is settled: a mechanism that changes who acts or who decides is not a mechanism for it, and when the direction cannot be built as settled, say what it would take under 'Dissent and open questions' and leave the direction as it is. Every decision D<n> traces to the direction points it settles; every point is settled by a decision or deferred with its reason, and a question for the business stays one, with its options and the team's recommendation.",
+      "owner": "Synthesizer",
+      "reviewers": [
+        "Advocate",
+        "Skeptic"
+      ],
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
+      "artifact": {
+        "name": "adr.md",
+        "sections": [
+          "Context",
+          "Who decides what",
+          "Decision drivers",
+          "Options considered",
+          "Decision",
+          "Mechanism",
+          "Consequences",
+          "Dissent and open questions"
+        ]
+      },
+      "instructions": [
+        "This is where the code is read. Start from the code links the direction names (`#codelink/<area>/<function>`): search the knowledge pages for each (`grep -rn '<keyword>' <the folder of the pages listed in this prompt>`) to reach the section of the code page that describes the function and the files it anchors; for a part with no code link, open the pages the list's summaries point to. Then the code and the data. A claim about the code or the data cites the file and symbol, or the query you ran.",
+        "Advocate: check that the mechanism is the least that carries each point, and say what it takes to work; a simpler mechanism for the same direction, or a point the mechanism does not carry, is a major issue.",
+        "Skeptic: open the code and the data behind each claim of the mechanism. A claim nobody opened, a mechanism that changes who acts or who decides from the direction, or a point settled differently from the user's decision, is a major issue."
+      ],
+      "context": {
+        "L1": [
+          "artifact:direction.md",
+          "knowledge:type=overview",
+          "knowledge:type=rule,topic=evidence",
+          "knowledge:type=rule,topic=specification"
+        ],
+        "L2": [
+          "knowledge:type=fact",
+          "knowledge:type=decision"
+        ]
+      },
+      "trace": {
+        "prefix": "D",
+        "from": [
+          "direction"
+        ]
+      },
+      "mayNeed": [
+        "architecture",
+        "security-offense",
+        "operations",
+        "compliance"
+      ]
+    }
+  ],
+  "escalation": {
+    "triggers": [
+      "Who decides a piece of business data in a new or changed flow, when neither the requirement nor a business rule settles it",
+      "The options are tied on technical merit and differ on business priorities",
+      "Accepting a risk is a business decision"
+    ]
+  },
+  "bus": {
+    "topics": [
+      "decisions"
+    ]
+  }
+}

@@ -1,9 +1,15 @@
 {
   "id": "incident-investigation",
   "name": "Incident investigation",
-  "description": "Two investigators gather evidence from different angles, debate root-cause hypotheses with the SRE lead and produce an incident report.",
+  "description": "Two investigators gather evidence from different angles (the logs and the code paths they point to; the recent changes and the metrics around them), starting from what the system should do. The SRE lead then writes the incident report: the timeline, the root-cause hypotheses ranked by the evidence for and against each, the cheapest check that tells them apart, the mitigation and the follow-ups; each analyst tries to refute the leading hypothesis with its own evidence.",
   "whenToUse": "Something broke or behaves wrongly and the root cause is unknown: an outage, a regression, a production bug.",
-  "requestTypes": ["incident", "outage", "regression", "bug-investigation", "postmortem"],
+  "requestTypes": [
+    "incident",
+    "outage",
+    "regression",
+    "bug-investigation",
+    "postmortem"
+  ],
   "team": [
     {
       "id": "LogAnalyst",
@@ -17,30 +23,49 @@
       "name": "Change Analyst",
       "perspective": "Recent changes: commits, deploys, configuration and dependency updates, and the metrics around them."
     },
-    { "id": "SRELead", "agent": "sre-lead" }
+    {
+      "id": "SRELead",
+      "agent": "sre-lead"
+    }
   ],
   "texts": {
     "evidence-rule": "An observation counts as evidence only with its source (file, log line, commit, metric) and its time."
   },
   "context": {
-    "L0": ["brief", "team"],
-    "L1": ["text:evidence-rule", "decisions"]
+    "L0": [
+      "brief",
+      "team"
+    ],
+    "L1": [
+      "text:evidence-rule",
+      "decisions"
+    ]
   },
   "phases": [
     {
       "kind": "explore",
       "id": "evidence",
       "title": "Evidence",
-      "goal": "Gather evidence from your angle and propose initial hypotheses.",
-      "instructions": ["Use read-only commands (git log, grep, reading logs and code). Change nothing."]
-    },
-    {
-      "kind": "debate",
-      "id": "hypotheses",
-      "title": "Hypotheses",
-      "goal": "Rank root-cause hypotheses by evidence; confirm or refute each with the cheapest discriminating check.",
-      "maxRounds": 3,
-      "context": { "L1": ["phase:evidence"] }
+      "goal": "Gather evidence from your angle and propose root-cause hypotheses, each with the evidence for it, the evidence against it and the cheapest check that would decide it.",
+      "participants": [
+        "LogAnalyst",
+        "ChangeAnalyst"
+      ],
+      "instructions": [
+        "Start from what the system should do here (the brief, the map of the system), then use read-only commands (git log, grep, reading logs and code). Change nothing.",
+        "Put in blockingQuestions the access or the approval the investigation or a mitigation needs."
+      ],
+      "context": {
+        "L1": [
+          "knowledge:type=overview",
+          "knowledge:type=rule,topic=evidence"
+        ],
+        "L2": [
+          "knowledge:type=decision",
+          "knowledge:type=domain",
+          "knowledge:type=fact"
+        ]
+      }
     },
     {
       "kind": "escalate",
@@ -51,15 +76,37 @@
     {
       "kind": "synthesize",
       "id": "report",
-      "title": "Report",
-      "goal": "Write the incident report and have both analysts confirm the evidence.",
+      "title": "Incident report",
+      "goal": "Write the incident report: rank the root-cause hypotheses by the evidence of both analysts, run the cheapest check that tells the leading ones apart, and name the cause only when the evidence does. Both analysts try to refute it with their own evidence.",
       "owner": "SRELead",
-      "reviewers": ["LogAnalyst", "ChangeAnalyst"],
+      "reviewers": [
+        "LogAnalyst",
+        "ChangeAnalyst"
+      ],
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
       "artifact": {
         "name": "incident-report.md",
-        "sections": ["Summary", "Impact", "Timeline", "Evidence", "Root-cause hypotheses (ranked)", "Mitigation", "Follow-ups"]
+        "sections": [
+          "Summary",
+          "Impact",
+          "Timeline",
+          "Evidence",
+          "Root-cause hypotheses (ranked)",
+          "Mitigation",
+          "Follow-ups"
+        ]
       },
-      "context": { "L1": ["phase:hypotheses"] }
+      "instructions": [
+        "Read both analysts' evidence in full on the bus (`bus_history` with thread `evidence`): the summaries in this prompt are cut short. Use read-only commands and change nothing.",
+        "LogAnalyst, ChangeAnalyst: try to refute the leading hypothesis with your own evidence. A hypothesis your evidence contradicts, an observation without its source and time, or a cause named where the evidence only ranks, is a major issue."
+      ],
+      "context": {
+        "L1": [
+          "phase:evidence",
+          "knowledge:type=rule,topic=evidence"
+        ]
+      }
     }
   ],
   "escalation": {
@@ -69,5 +116,10 @@
       "Customer communication is needed"
     ]
   },
-  "bus": { "topics": ["decisions", "evidence"] }
+  "bus": {
+    "topics": [
+      "decisions",
+      "evidence"
+    ]
+  }
 }

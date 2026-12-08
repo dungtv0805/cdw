@@ -6,18 +6,20 @@ cdw turns Claude Code into a team. Plain subagents work alone and never see each
 
 It runs as a background *dynamic workflow* inside Claude Code. No API key and no SDK: every agent is Claude Code itself, with your skills, your tools and your permissions.
 
+It also runs in other agent hosts. In **host mode** the team runs as the subagents of the session you already have open, in **Kiro IDE**, **Codex** or **Claude Code**, with no tmux: see [Host mode](#host-mode-kiro-ide-codex-claude-code-subagents).
+
 ```text
 /cdw:dw feature-delivery Add a --json flag to the doctor command
 ```
 
 From that one line:
-- PM, Architect and Engineer explore the request and align on scope and approach.
-- The PM writes `spec.md`, and the Architect and Engineer approve it.
-- The Architect splits the work into small items in `plan.md`.
+- The Architect writes the direction in `direction.md`, from the high-level view and not from the code: what changes for whom, the decisions the change needs, the approach. The PM and the Engineer review it, and what only you can decide is asked before anything else is written.
+- The PM writes `spec.md`, each requirement tracing to the direction, and the Engineer approves it.
+- The Architect splits the work into small items in `plan.md`, each tracing to the requirements it delivers.
 - The Engineer implements and commits each item, test first.
 - An independent Reviewer checks the delivered commits until it approves.
 
-You get the spec, the plan, the commits and the review verdict. Nothing is pushed.
+You get the direction, the spec, the plan, the commits and the review verdict. Nothing is pushed.
 
 ## What people use cdw for
 
@@ -25,10 +27,11 @@ You get the spec, the plan, the commits and the review verdict. Nothing is pushe
 |--------------|-----|
 | let several AI agents talk to each other and solve a task together | `/cdw:dw <template> <request>` |
 | go from a feature request to reviewed, committed code (PM → Architect → Engineer → Reviewer) | `/cdw:dw feature-delivery …` |
-| make a small, clear change quickly: a short cross-examination, at most three items, one review | `/cdw:dw quick-delivery …` |
-| fix a bug test first: reproduce it, agree the root cause, then a failing test and the fix | `/cdw:dw bugfix …` |
+| make a small, clear change quickly: a plan that opens with the direction, at most three items, one review | `/cdw:dw quick-delivery …` |
+| fix a bug test first: one diagnosis (reproduction, root cause, fix direction), then a failing test and the fix | `/cdw:dw bugfix …` |
 | have three independent reviewers (rules, design, tests) review a branch before it is merged | `/cdw:dw code-review …` |
-| write a product spec with a PM, an engineer and an architect who challenge each other | `/cdw:dw product-design …` |
+| write a product spec top-down: the direction first, then the spec that traces to it | `/cdw:dw product-design …` |
+| decide a change to a business flow in the business's terms (who does and decides what) before the mechanism | `/cdw:dw domain-debate …` |
 | have agents debate a technical decision and record it as an ADR | `/cdw:dw design-debate …` |
 | run a security review or threat model with red-team and blue-team agents | `/cdw:dw security-review …` |
 | investigate an incident or a regression with agents working in parallel | `/cdw:dw incident-investigation …` |
@@ -114,6 +117,26 @@ Here the commands are `/dw` and `/dw-inbox`. Each project keeps its runs in its 
 
 Use one method per machine. Both work side by side, but you would get two sets of commands (`/cdw:dw` and `/dw`) and two bus servers sharing each project's `.dw/`.
 
+### Host mode: Kiro IDE, Codex, Claude Code subagents
+
+In host mode the agents of a run are the subagents of the session you have open in an agent host. The dw engine runs in the background and decides every step (phases, rounds, reviews, gates). The host's main session, the *conductor*, starts the subagents it names and brings you the team's questions. The subagents talk to each other on the `workflow-bus` MCP server, and the documents land in `.dw/runs/<run>/artifacts/`.
+
+Install the CLI and wire the project for its host in one line. Run it from inside the project (a git repository):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/dungtv0805/cdw/main/install.sh | bash -s -- --host kiro    # or: claude, codex
+```
+
+With `dw` already installed, `dw host kiro` (or `claude`, `codex`) in the project does the same.
+
+| Host | Then | Status |
+|------|------|--------|
+| Kiro IDE | open and trust the folder, click the agent name at the bottom of the chat input, pick `dw`, write `design-debate <question>` | new, built on Kiro's documented agent and MCP settings |
+| Claude Code | in a new session: `/dw-host design-debate <question>` | tested end to end |
+| Codex | ask Codex: `run dw design-debate <question>` | experimental: not tested yet |
+
+Step by step for each host, the files it writes and troubleshooting: [INSTALL.md › Agent hosts](INSTALL.md#agent-hosts-host-mode).
+
 ### What is in this repository
 
 ```text
@@ -121,7 +144,7 @@ Use one method per machine. Both work side by side, but you would get two sets o
 commands/         dw.md and dw-inbox.md: the /cdw:dw and /cdw:dw-inbox commands
 workflows/        saved workflows, one per template: /cdw:dw-feature-delivery, /cdw:dw-product-design, …
 .mcp.json         the workflow-bus MCP server (${CLAUDE_PLUGIN_ROOT}/dist/bus/main.js)
-bin/, dist/       the dw and dw-bus programs: bundled, minified, no dependencies to install
+bin/, dist/       the dw, dw-bus and dw-mcp (host mode) programs: bundled, minified, no dependencies to install
 templates/        the workflow and agent templates (JSON) every command and workflow is built from
 install.sh        the install script
 ```
@@ -145,8 +168,9 @@ To start from a document you already have, for example a spec, say where it is: 
 
 | Template | Team | Use it when | Delivers |
 |----------|------|-------------|----------|
-| `feature-delivery` | PM, Architect, Engineer, Reviewer | a change should go all the way to reviewed code | `spec.md`, `plan.md`, commits, review verdict |
-| `product-design` | PM, Engineer, Architect | a feature needs a spec | `spec.md` |
+| `feature-delivery` | PM, Architect, Engineer, Reviewer | a change should go all the way to reviewed code | `direction.md`, `spec.md`, `plan.md`, commits, review verdict |
+| `product-design` | PM, Architect, Engineer | a feature needs a spec | `direction.md`, `spec.md` |
+| `domain-debate` | Analyst, Advocate, Skeptic, Synthesizer | a change to how people use a system must say who decides what | `direction.md`, `adr.md` |
 | `design-debate` | Advocate, Skeptic, Synthesizer | a design or technology choice must be made | `adr.md` |
 | `security-review` | RedTeam, BlueTeam, Compliance | a threat model and a controls review | `security-review.md` |
 | `incident-investigation` | LogAnalyst, ChangeAnalyst, SRELead | a regression or incident with no known cause | `incident-report.md` |
@@ -185,20 +209,75 @@ To start from a document you already have, for example a spec, say where it is: 
 
 Only the work and fix steps of `execute` and `review` may change files. Every other step is read-only.
 
+## Web UI (Blocking Questions)
+
+When running workflows, blocking questions appear in the terminal. If you want to answer them from a browser instead—with notifications when a workflow needs your input—start the UI server:
+
+```bash
+dw serve [--port 8318]
+```
+
+Open http://localhost:8318 to view pending questions and submit answers.
+
+| Feature | Description |
+|---------|-------------|
+| Question list | All pending blocking questions across active runs |
+| Answer form | Options with trade-offs, recommendation, and custom answer field |
+| Browser notifications | Alerts you when workflows need input (permission required) |
+| Tab badge | Shows count of pending questions when tab is unfocused |
+
+The UI is optional—the CLI remains fully functional without it. Close the browser or stop `dw serve` at any time; your workflows continue running.
+
+See [docs/ui.md](docs/ui.md) for configuration and troubleshooting.
+
 ## Commands
 
 The `dw` CLI is on your `PATH` with the install script. With the plugin, it lives at `<plugin directory>/bin/dw`: the commands `/cdw:dw` prints, such as `tail`, use the full path.
 
 | Command | What it does |
 |---------|--------------|
+| `dw serve [--port]` | start the WebSocket bridge for the browser UI |
 | `dw templates`, `dw validate` | list and check templates |
 | `dw prepare <template> --brief "…" [--artifact name=path]` | compile, open a run, print the launch data (`/cdw:dw` and `/dw` do this for you) |
 | `dw tail <run> [--follow]`, `dw status [<run>]` | follow and inspect runs |
 | `dw inbox`, `dw reply <run> <seq> <answer>` | read and answer what the team sent you |
 | `dw export <run>` | write the transcript to Markdown |
+| `dw measure <run> [--top <n>] [--json]` | what the run's agents were given, pulled and produced: prompt size, tokens, context growth, tool output, files read again, compactions, what reviewers found |
 | `dw doctor [--json] [--context]` | check the setup of the current project; `--context` checks `.claude/context/` health |
 | `dw setup` | install `/dw` for every project (the installer runs it) |
 | `dw init [--scaffold]` | wire only the current project; `--scaffold` generates draft context files |
+| `dw host <claude\|kiro\|codex>` | wire the current project for host mode: the team runs as that host's own subagents |
+
+## Project configuration
+
+`.dw/config.json` (gitignored, one per project):
+
+```json
+{
+  "stacks": [{ "id": "java-spring-kafka", "path": "/path/to/dw-stacks/java-spring-kafka" }],
+  "agents": { "settings": { "autoCompactEnabled": true, "env": { "SLASH_COMMAND_TOOL_CHAR_BUDGET": "1000" } } }
+}
+```
+
+- `stacks`: packs of templates and knowledge the project builds with, compiled and read before its own (docs/adr/context-roots.md).
+- `agents.settings`: Claude Code settings every agent of a `dw run` starts with, under the engine's own env and hooks. Use it for what each request carries besides the prompt: the skill list, the context size at which an agent compacts (docs/adr/context-by-problem.md D7).
+- `agents.budget`: what one session may spend, as `{ "warnTokens": 15000000, "stopTokens": 40000000 }`, which are also the defaults. At the first number the session is told to finish what is proved and write its result. At the second it is ended, its call has no result, and the run stops there.
+
+## A PM for the whole run
+
+A template can name one agent that spans the whole `dw run` and chooses who works, as one conversation of short turns:
+
+```json
+{
+  "coordinator": { "member": "Lead", "staffing": "Code changes need the Reviewer; tests need QA." },
+  "phases": [
+    { "kind": "plan", "id": "plan", "owner": "Architect", "reviewers": ["Engineer", "QA"], "required": ["Engineer"] },
+    { "kind": "review", "id": "review", "owner": "Engineer", "reviewers": ["Reviewer", "QA"], "optional": true }
+  ]
+}
+```
+
+A phase's `reviewers` or `participants` become its roster. Before each phase the PM names the team from the roster; the engine refuses a team without the `required` members, and a skip of a phase that is not `optional`. The PM also runs the rounds of a coordinated phase. It goes by what each role found in the project's earlier runs (`dw measure`), and it never reads or judges the work. Each decision resumes its session and ends, so nothing waits between decisions. If it gives no answer, the phase runs its full roster. A template without `coordinator` runs as written. See docs/adr/run-level-coordinator.md.
 
 ## Project context scaffolding
 
@@ -263,7 +342,7 @@ The fields of agent and workflow templates, and the context keys, are listed in 
 
 - **`feature-delivery` changes your repository.** It commits each work item on the branch you are on, and stages only the files it changed. It never pushes, merges, rebases, amends, resets or switches branches. Your own uncommitted changes are left alone.
 - **Agents run with your permission mode.** Background agents need permission to edit files and run commands. If every action needs a confirmation, they cannot proceed.
-- **Every agent call is a subagent, so runs cost tokens.** A `product-design` run uses about 10 to 20 agent calls. A `feature-delivery` run with six work items uses about 20 to 35.
+- **Every agent call is a subagent, so runs cost tokens.** A `product-design` run uses about 7 agent calls. A `feature-delivery` run with six work items uses about 15 to 20.
 
 ## Troubleshooting
 
@@ -302,7 +381,7 @@ No. Every agent is Claude Code itself, and runs count against your Claude Code p
 Yes. Roles and request types are JSON templates: skills per phase, rules, context, team and phases. Put yours in `.claude/dw-templates/` to add new ones or override the packaged ones.
 
 **Will it change my code?**
-Only `feature-delivery` does. It commits each work item on your current branch, and never pushes, merges or rewrites history. Every other template only reads.
+Only the delivery templates do (`feature-delivery`, `quick-delivery`, `bugfix`). They commit each work item on your current branch, and never push, merge or rewrite history. Every other template only reads.
 
 
 ## License

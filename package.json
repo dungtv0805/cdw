@@ -1,6 +1,6 @@
 {
   "name": "claude-dynamic-workflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "cdw: multi-agent teams for Claude Code",
   "description": "Claude Code plugin for multi-agent collaboration: AI agents (PM, Architect, Engineer, Reviewer) talk to each other over an MCP message bus, debate to consensus, ask you only blocking questions, and deliver specs, plans and reviewed code.",
   "license": "MIT",
@@ -36,19 +36,28 @@
     "url": "https://github.com/dungtv0805/cdw/issues"
   },
   "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
   "engines": {
     "node": ">=20.0.0"
   },
   "bin": {
     "dw": "bin/dw",
-    "dw-bus": "bin/dw-bus"
+    "dw-bus": "bin/dw-bus",
+    "dw-mcp": "bin/dw-mcp"
   },
   "files": [
     "bin",
     "dist",
     "templates",
+    "!templates/claude/skills",
     "README.md",
     "INSTALL.md",
     "LICENSE"
-  ]
+  ],
+  "dependencies": {
+    "@types/ws": "^8.18.2",
+    "ws": "^8.22.0"
+  }
 }

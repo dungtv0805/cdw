@@ -1,8 +1,8 @@
 {
   "id": "product-design",
-  "name": "Product design debate",
-  "description": "PM, Engineer and Architect cross-examine a feature over the bus (specialists join when the brief needs them) and design it top-down: the high-level decisions, then the components that realise them, then the testable requirements, each level tracing to the one above; only blocking business questions reach the user.",
-  "whenToUse": "A new feature or product change needs a spec: scope, requirements, design and decisions.",
+  "name": "Product design",
+  "description": "A feature designed top-down to a spec, with no code changed. First the direction, from the high-level view (the brief, the business view, the map of the system, the decisions taken) and not from the code: the Architect writes what changes for whom, every decision the change needs with who decides it, the approach chosen among the sound ones and the shape of the change, as numbered points H<n>; the PM and the Engineer review it, and what only the user can decide goes to the user. Then the PM writes the spec: the components that carry the direction and the testable requirements R<n>, each tracing to the direction's points, reviewed by the Architect and the Engineer.",
+  "whenToUse": "A new feature or product change needs a spec before anyone builds it: scope, decisions, design and requirements. Hand its direction.md and spec.md to feature-delivery with --artifact when it is time to build. Use domain-debate when the change is to a business flow whose decisions the business must settle, and design-debate for one contested technical choice.",
   "requestTypes": [
     "feature",
     "product",
@@ -12,21 +12,29 @@
   "team": [
     {
       "id": "PM",
-      "agent": "pm"
-    },
-    {
-      "id": "Engineer",
-      "agent": "engineer"
+      "agent": "pm",
+      "extraSkills": [
+        {
+          "name": "elements-of-style:writing-clearly-and-concisely",
+          "phases": [
+            "synthesize"
+          ],
+          "how": "Write the spec plainly: active voice, concrete statements, no filler."
+        }
+      ]
     },
     {
       "id": "Architect",
       "agent": "architect"
+    },
+    {
+      "id": "Engineer",
+      "agent": "engineer"
     }
   ],
   "texts": {
-    "definition-of-done": "The spec is done when: the user problem and success criteria are explicit; goals and non-goals are listed; every requirement is testable; each key decision has its rationale and the rejected alternative; risks have mitigations; open questions have an owner. Number every requirement R1, R2, \u2026; each traces to the H and C points it details, and every C point is detailed by a requirement or deferred.",
-    "design-guide": "The high-level design makes the decisions that shape the solution: scope, boundaries, data and control flow, the approach with the alternatives rejected, the main risks. Number each decision H1, H2, \u2026 and leave component and requirement detail to the next levels.",
-    "components-guide": "The component design realises the high-level decisions: each component or interface C1, C2, \u2026 with its responsibility, its interfaces and data, and the H decisions it realises (tracesTo). Every H decision is realised by a component or deferred with its reason."
+    "direction-guide": "## The direction\n\nThe direction is the top of this run: the spec, the plan and the work each trace to its points, so it is short and it decides. It is written before any detail, from the high-level view: the brief, the business view (the domain pages), the map of the system (the overview pages) and the decisions already taken. Open a detail page, the code or the data only to confirm that a way is possible or to tell two ways apart, never to find the way: a direction read off the code repeats what the code does today.\n\n1. **The change**: what is asked and why, in the words of the people who use the system, and what must stay as it is.\n2. **Who is affected**: each actor (a role, another system, an operator), what it does, sees and decides today, and after the change.\n3. **Decision points**: every decision the change needs, one per point: what is decided; who or what decides it (a role at a moment on a screen, a rule and who keeps it, a setting set in advance and by whom, or derived from which data); the options and what each means for the actors; the one the direction takes, or that nothing settles it yet. An element the change adds while a flow runs (a step, a task, a notice, a state) needs every decision an element of its kind needs elsewhere: what was chosen in advance for the others does not exist for it. What happens today does not settle a point of the changed flow. A decision the user already took is carried whole, in the user's words, as the answer to its point: it is not an option to weigh again. A part of it the team finds unneeded or costly stays in, and goes under Open decisions with the reason and the cost, for the user to drop.\n4. **Approach**: the ways to do it at the level of parts and flows, at least two when more than one is sound, with what each costs and risks; the one chosen and why the others lose.\n5. **Shape**: the parts that change and how they connect, in a few lines, and what the change must not touch. No file, class or field: the plan names those. Name each business function the change touches by the code link the business view gives it (`#codelink/<area>/<function>`, under a domain page's Code references): once the user's decisions are in, the plan reaches the code by searching the pages for these keywords.\n6. **Open decisions**: what only the user can decide, each with its options and your recommendation, worded so its owner can answer without reading code. Return each in `blockingQuestions` too: the user is asked before the next document is written.\n\nNumber the points H1, H2, … and return each in `points`: one per thing a later document must carry (a behaviour for an actor, a decision point, a constraint), stated so someone can check it. Number them with whole numbers through the whole document, never inside a section (H3.1, H3a): the engine reads only H<n>, and any other id costs a round. A heading is not a point.\n\nReviewers: before you open the draft, write your own list from the same pages: the decisions the change needs and the way you would take. Then compare. A decision the change needs that no point names, a decision settled by what the code does today or by a mechanism before who decides it, a sound way the options leave out, a point nobody could check, or a point that narrows, reinterprets or drops a part of a decision the user already took, is a major issue.",
+    "definition-of-done": "The spec says what the direction asks, as components and requirements someone can test; it does not choose the way again. It starts with the direction it follows in five lines at most (the change, the approach chosen, the user's decisions) and never repeats the options. Then the components and interfaces that carry the direction's shape: each with its responsibility, what it takes and gives, and the direction points it realises. Then the requirements. It is done when: the user problem and success criteria are explicit; goals and non-goals are listed; every requirement is testable; each key decision has its rationale and the rejected alternative; risks have mitigations; open questions have an owner. Number every requirement R1, R2, … in the document and return each as a point with the direction points it carries in `tracesTo`; a direction point no requirement carries is deferred with its reason. Number them with whole numbers through the whole document (never R4a or R4.1): the engine reads only R<n>, and any other id costs a round. A user's decision overrides the direction's own choice: write the requirement from the decision."
   },
   "context": {
     "L0": [
@@ -34,52 +42,57 @@
       "team"
     ],
     "L1": [
-      "text:definition-of-done",
       "decisions",
       "knowledge:type=perspective"
     ]
   },
   "phases": [
     {
-      "kind": "explore",
-      "id": "explore",
-      "title": "Explore",
-      "goal": "Each role analyses the brief from its perspective and states a position: proposals, concerns and questions.",
-      "instructions": [
-        "Read the codebase areas the brief touches before forming your position."
+      "kind": "synthesize",
+      "id": "direction",
+      "title": "Direction",
+      "goal": "Decide where the change goes before any detail, following text:direction-guide: what changes for whom, every decision the change needs and who decides it, the approach chosen among the sound ones, the shape of the change, and what only the user can decide. The PM reviews it for the people who use the system, the Engineer for whether it can be built and tested in small steps.",
+      "owner": "Architect",
+      "reviewers": [
+        "PM",
+        "Engineer"
       ],
-      "mayNeed": [
-        "security-offense",
-        "operations",
-        "compliance"
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
+      "artifact": {
+        "name": "direction.md",
+        "sections": [
+          "The change",
+          "Who is affected",
+          "Decision points",
+          "Approach",
+          "Shape",
+          "Open decisions"
+        ]
+      },
+      "instructions": [
+        "Read the pages given in full first: they are the high-level view. When the project has neither a business view nor a map of the system, read its README, CLAUDE.md and the top-level layout, not the implementation.",
+        "Number the points H1, H2, … in the document and return each in `points`.",
+        "PM: review from the users' side: each actor gets what the brief asks, each decision that is the user's is under Open decisions, and nothing is built that no actor needs.",
+        "Engineer: review from the code's side, through the pages: follow each code link the direction names to its code page (grep the keyword in the knowledge folder) and judge from those pages whether the chosen approach can be built and tested in small steps, and what it costs; an approach that cannot, or a cheaper sound one the options leave out, is a major issue. Open the source only for a claim no page settles, in the file the page's anchors name and by range, and put that claim in your knowledge result as missing. Do not ask for detail the plan will hold: the plan reads the code."
       ],
       "context": {
         "L1": [
+          "text:direction-guide",
+          "knowledge:type=domain",
+          "knowledge:type=overview",
           "knowledge:type=decision",
           "knowledge:type=rule,topic=evidence"
         ],
         "L2": [
           "knowledge:type=fact"
         ]
-      }
-    },
-    {
-      "kind": "debate",
-      "id": "debate",
-      "title": "Debate",
-      "goal": "Challenge and refine the positions until the team agrees on scope, approach and architecture.",
-      "maxRounds": 3,
-      "context": {
-        "L1": [
-          "phase:explore",
-          "knowledge:type=rule,topic=evidence"
-        ],
-        "L2": [
-          "knowledge:type=decision"
-        ]
       },
-      "protocol": "cross-examination",
+      "trace": {
+        "prefix": "H"
+      },
       "mayNeed": [
+        "domain",
         "security-offense",
         "operations",
         "compliance"
@@ -89,127 +102,67 @@
       "kind": "escalate",
       "id": "decide",
       "title": "Decide",
-      "goal": "Ask the user only the questions that block the team and that only the user can answer."
-    },
-    {
-      "kind": "synthesize",
-      "id": "design",
-      "title": "High-level design",
-      "goal": "Write the high-level decisions the team agreed on and get them approved by the PM and the Engineer.",
-      "owner": "Architect",
-      "reviewers": [
-        "PM",
-        "Engineer"
-      ],
-      "artifact": {
-        "name": "design.md",
-        "sections": [
-          "Scope and constraints",
-          "Decisions",
-          "Alternatives rejected",
-          "Risks"
-        ]
-      },
-      "trace": {
-        "prefix": "H"
-      },
-      "context": {
-        "L1": [
-          "phase:debate",
-          "text:design-guide",
-          "knowledge:type=rule,topic=specification"
-        ],
-        "L2": [
-          "knowledge:type=decision"
-        ]
-      }
-    },
-    {
-      "kind": "synthesize",
-      "id": "components",
-      "title": "Component design",
-      "goal": "Design the components and interfaces that realise the high-level decisions, and get the Architect to approve them.",
-      "owner": "Engineer",
-      "reviewers": [
-        "Architect"
-      ],
-      "mayNeed": [
-        "security-defense",
-        "operations"
-      ],
-      "artifact": {
-        "name": "components.md",
-        "sections": [
-          "Components",
-          "Interfaces and data",
-          "Testing approach",
-          "Deferred decisions"
-        ]
-      },
-      "trace": {
-        "prefix": "C",
-        "from": [
-          "design"
-        ]
-      },
-      "context": {
-        "L1": [
-          "phase:design",
-          "artifact:design.md",
-          "text:components-guide",
-          "knowledge:type=rule,topic=specification"
-        ],
-        "L2": [
-          "knowledge:type=fact"
-        ]
-      }
+      "goal": "Ask the user the direction's open decisions, each with its options and the team's recommendation, and nothing the team can settle itself."
     },
     {
       "kind": "synthesize",
       "id": "spec",
       "title": "Spec",
-      "goal": "Write the testable requirements that detail the design and get them approved by the Architect and the Engineer.",
+      "goal": "Write the components and the testable requirements that carry the direction, following text:definition-of-done, and get them approved by the Architect and the Engineer.",
       "owner": "PM",
       "reviewers": [
         "Architect",
         "Engineer"
       ],
-      "mayNeed": [
-        "compliance"
-      ],
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
       "artifact": {
         "name": "spec.md",
         "sections": [
+          "Direction followed",
           "Problem and users",
           "Goals and success criteria",
           "Non-goals",
+          "Components and interfaces",
           "Requirements (testable)",
-          "Design overview",
           "Key decisions and rationale",
           "Risks and mitigations",
           "Open questions"
         ]
       },
+      "instructions": [
+        "Architect: the components carry the direction's shape and no other: a component the direction does not ask for, a boundary it crosses, or a requirement that contradicts a user's decision is a major issue.",
+        "Engineer: a requirement nobody could test, an interface that cannot be built on the code at hand, or a cost the spec hides is a major issue."
+      ],
+      "context": {
+        "L1": [
+          "artifact:direction.md",
+          "text:definition-of-done",
+          "knowledge:type=rule,topic=specification",
+          "knowledge:type=overview"
+        ],
+        "L2": [
+          "knowledge:type=domain",
+          "knowledge:type=decision",
+          "knowledge:type=fact"
+        ]
+      },
       "trace": {
         "prefix": "R",
         "from": [
-          "design",
-          "components"
+          "direction"
         ]
       },
-      "context": {
-        "L1": [
-          "phase:components",
-          "artifact:design.md",
-          "artifact:components.md",
-          "text:definition-of-done",
-          "knowledge:type=rule,topic=specification"
-        ]
-      }
+      "mayNeed": [
+        "security-defense",
+        "operations",
+        "compliance"
+      ]
     }
   ],
   "escalation": {
     "triggers": [
+      "A decision of the change that only the business can make: who decides a piece of data, who acts, what users get",
       "A scope or priority trade-off that changes what users get",
       "A cost, licensing or infrastructure commitment",
       "A deadline versus quality trade-off",

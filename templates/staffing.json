@@ -15,7 +15,8 @@
     "synthesis": "Decision criteria, trade-off analysis, consensus building",
     "communication": "User interaction, question batching, clear writing",
     "planning": "Work breakdown, task sequencing, deliverable definition",
-    "testing": "Test-driven development, verification, regression testing"
+    "testing": "Test-driven development, verification, regression testing",
+    "domain": "The users' and the business's view: actors, their journeys, who decides which data and when, business rules"
   },
   "agents": {
     "architect": {
@@ -69,6 +70,10 @@
     "liaison": {
       "tags": ["communication"],
       "estimatedTokens": 3000
+    },
+    "business-analyst": {
+      "tags": ["domain"],
+      "estimatedTokens": 6000
     }
   }
 }

@@ -1,36 +1,62 @@
 {
   "id": "security-review",
   "name": "Security review",
-  "description": "Red Team, Blue Team and Compliance threat-model the system, debate controls and produce a ranked security report.",
+  "description": "Red Team, Blue Team and Compliance each model the system from their side, starting from what it is for and who uses it: the assets, trust boundaries and threats, the controls in place, the obligations. The user accepts or refuses the residual risks, and the Blue Team writes one ranked security report in which every threat has its severity and a proportionate control or an accepted risk; the Red Team checks that each control stops its threat, Compliance that each obligation is met.",
   "whenToUse": "A feature, service or change needs a threat model and a review of its controls and obligations.",
-  "requestTypes": ["security", "threat-model", "audit", "privacy"],
+  "requestTypes": [
+    "security",
+    "threat-model",
+    "audit",
+    "privacy"
+  ],
   "team": [
-    { "id": "RedTeam", "agent": "red-team" },
-    { "id": "BlueTeam", "agent": "blue-team" },
-    { "id": "Compliance", "agent": "compliance" }
+    {
+      "id": "RedTeam",
+      "agent": "red-team"
+    },
+    {
+      "id": "BlueTeam",
+      "agent": "blue-team"
+    },
+    {
+      "id": "Compliance",
+      "agent": "compliance"
+    }
   ],
   "texts": {
     "severity-scale": "High: plausible attack path and serious impact (data exposure, account takeover, outage). Medium: needs an unusual precondition or has limited impact. Low: theoretical or minor."
   },
   "context": {
-    "L0": ["brief", "team"],
-    "L1": ["text:severity-scale", "decisions"]
+    "L0": [
+      "brief",
+      "team"
+    ],
+    "L1": [
+      "text:severity-scale",
+      "decisions"
+    ]
   },
   "phases": [
     {
       "kind": "explore",
       "id": "threat-model",
       "title": "Threat model",
-      "goal": "Map assets, trust boundaries and threats (Red Team), existing controls (Blue Team) and obligations (Compliance).",
-      "instructions": ["Read the code and configuration in scope before listing threats or controls."]
-    },
-    {
-      "kind": "debate",
-      "id": "controls",
-      "title": "Controls",
-      "goal": "Agree on the severity of each threat and on a proportionate control or an explicit risk to accept.",
-      "maxRounds": 2,
-      "context": { "L1": ["phase:threat-model"] }
+      "goal": "Map assets, trust boundaries and threats (Red Team), existing controls and their gaps (Blue Team) and obligations (Compliance), each threat with its severity on text:severity-scale.",
+      "instructions": [
+        "Start from what the system is for and who uses it (the brief, the business view, the map of the system), then read the code and configuration in scope before listing threats or controls.",
+        "Put in blockingQuestions each residual risk the user must accept and each control that needs budget, a vendor or a policy change, with its options and your recommendation."
+      ],
+      "context": {
+        "L1": [
+          "knowledge:type=overview",
+          "knowledge:type=domain",
+          "knowledge:type=rule,topic=evidence"
+        ],
+        "L2": [
+          "knowledge:type=decision",
+          "knowledge:type=fact"
+        ]
+      }
     },
     {
       "kind": "escalate",
@@ -41,10 +67,15 @@
     {
       "kind": "synthesize",
       "id": "report",
-      "title": "Report",
-      "goal": "Write the security report and have the Red Team and Compliance confirm it.",
+      "title": "Security report",
+      "goal": "Write the security report: every threat with its severity and a proportionate control or a risk the user accepted. The Red Team checks each control against its threat, Compliance each obligation.",
       "owner": "BlueTeam",
-      "reviewers": ["RedTeam", "Compliance"],
+      "reviewers": [
+        "RedTeam",
+        "Compliance"
+      ],
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
       "artifact": {
         "name": "security-review.md",
         "sections": [
@@ -57,7 +88,17 @@
           "Action items"
         ]
       },
-      "context": { "L1": ["phase:controls"] }
+      "instructions": [
+        "Read every member's threat model in full on the bus (`bus_history` with thread `threat-model`): the summaries in this prompt are cut short.",
+        "RedTeam: for each control, say how the attack still gets through; a control that does not stop its threat, a threat left out or a severity set too low is a major issue.",
+        "Compliance: an obligation with no control and no accepted risk, or a risk recorded as accepted that the user did not accept, is a major issue."
+      ],
+      "context": {
+        "L1": [
+          "phase:threat-model",
+          "knowledge:type=rule,topic=evidence"
+        ]
+      }
     }
   ],
   "escalation": {
@@ -67,5 +108,10 @@
       "Whether a regulation applies depends on business facts"
     ]
   },
-  "bus": { "topics": ["decisions", "threats"] }
+  "bus": {
+    "topics": [
+      "decisions",
+      "threats"
+    ]
+  }
 }

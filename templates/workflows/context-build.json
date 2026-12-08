@@ -1,0 +1,147 @@
+{
+  "id": "context-build",
+  "name": "Build project context from the code",
+  "description": "Builds a project's knowledge pages from its code: the Architect maps the repository into the pages a session working here needs (one subject each, with the code paths it describes), a Writer drafts each subject area from the code in a session of its own, the Verifier checks every page against the code it names, and the pages become one change-list that dw apply writes into the project's knowledge root. The last page written is the overview: the map of the system that a session reads in full before it decides where a change goes. Documents the project already has (CLAUDE.md, older context) are hints to check against the code, never sources.",
+  "whenToUse": "A project whose knowledge root is empty or holds only generic pages, or whose pages runs keep finding wrong or thin. Name the repository's parts and the documents to read as hints in the brief. For a first, cheap pass, or for a root that has pages and no map, ask in the brief for the overview alone: later runs add the pages of the parts their work touches. The change-list is applied by the user (dw apply <run>), after reading it.",
+  "requestTypes": [
+    "context-build",
+    "build-context",
+    "context-pages"
+  ],
+  "team": [
+    {
+      "id": "Architect",
+      "agent": "architect",
+      "perspective": "Map the repository as it is: its parts, what each is for, and the subjects a change in each part depends on. Plan pages a session will open when it works there, named by their subject, with the code paths each describes."
+    },
+    {
+      "id": "Writer",
+      "agent": "synthesizer",
+      "perspective": "Write each page from the code you opened: what the subject is here, how it works, how to change it safely and how to check it, in the words and names the code uses.",
+      "extraSkills": [
+        {
+          "name": "elements-of-style:writing-clearly-and-concisely",
+          "phases": [
+            "execute",
+            "synthesize"
+          ],
+          "how": "Write each page plainly: active voice, concrete statements naming the code, no filler."
+        }
+      ]
+    },
+    {
+      "id": "Verifier",
+      "agent": "reviewer",
+      "perspective": "Check each page against the code it names: open every path, class, table, endpoint, setting and command it cites, quote what you ran, and approve only what the code holds."
+    }
+  ],
+  "texts": {
+    "page-format": "## Pages\n\nA page is one markdown file under the project's knowledge root, named by its path there: its id (`<folder>/<subject>.md`). Choose the folders by where a reader of the subject will look (a part of the repository, a domain flow, the build); there are no fixed folders.\n\nFront matter (YAML between `---` lines):\n- `title`: the page's name, unique in the root.\n- `type`: how the project's templates give the page to sessions by default: `fact` for what the code holds (most pages), `rule` for what a change here must do, with its reason, `overview` for the map of the system (below).\n- `summary`: one line: what a reader learns from the page and when to open it.\n- `anchors`: the project paths the page describes (files or folders), each existing.\n- `source`: the paths and commands the page was written from.\n- `updated`: today's date.\nAny other field is a label, shown as it is.\n\nBody:\n1. What it is in this project and what it is for.\n2. How it works: the classes, files, tables, endpoints, queues and settings as the code names them, and how they connect.\n3. How to change it here: the steps a change takes and what else it touches.\n4. How to check it: commands that exist in the repository (its scripts, its build files), or say there is none.\n5. Related pages: `[[<page id>]]` for each page of the plan or the root a reader goes to next.\n\n**Code links.** A business function the business view names (a domain page's Code references) has one keyword, `#codelink/<area>/<function>`. On the code page it sits on its own line under the heading of the section that describes how the code realises the function, as plain text and never in backticks: it is an Obsidian tag, and a tag in code is no tag. Keep every keyword line of a page you rewrite under the section that still describes its function: dw apply refuses a keyword left on one side only.\n\n## The overview\n\nOne page, `overview.md` (`type: overview`), is the map of the whole system; a part too large for one row of the map gets its own (`<part>/overview.md`). A session reads it in full before it decides where a change goes, and opens the detail pages only afterwards, so it holds what a direction needs and nothing a plan needs: what the system is for and who uses it; its parts and what each answers for; how a request or a piece of data travels through them; which part a kind of change lands in; what the parts share and must not break; and for each part the pages to open next (`[[<page id>]]`). No class, file, table, endpoint or setting: the pages it links to hold those. Under 600 words, and none of the body sections above.\n\nWrite what the code shows. A claim from CLAUDE.md or an older document stands only once you opened the code it names; drop or correct the rest. No line numbers, no counts that change with every commit. Never copy a secret, key, password, token, connection string or license text: name the setting and where it is read. A page stays under 1500 words: a subject that needs more is two pages that link.",
+    "workspace-rules": "This repository is someone's working copy: it is read here, not changed. Write only under .dw/context-review/<this run id>/ (git ignores .dw/). Never create, change, stage, commit, stash, revert or delete a tracked or untracked file outside it; never switch, create or delete a branch; never build, install, migrate, start or stop anything: read the code, the build files and the scripts instead, and run only commands that read (ls, cat, grep, git log, git show, find). When the work needs an answer the code does not hold, say so in openIssues.",
+    "changelist-format": "The artifact is a single JSON object, applied by `dw apply <this run id>` to the project's knowledge root: {\"version\": 1, \"changes\": [{\"op\": \"edit\", \"path\": \"<page id>\", \"edits\": [{\"old\": \"<text the page holds once>\", \"new\": \"<the text that replaces it>\"}]}, {\"op\": \"create\" | \"update\", \"path\": \"<page id>\", \"content\": \"<the whole file, front matter included>\"}, {\"op\": \"delete\", \"path\": \"<page id>\"}, {\"op\": \"move\", \"path\": \"<old id>\", \"to\": \"<new id>\"}]}. To add to an existing page or correct part of it, use edit: each `old` is text the page holds exactly once as it is now (a line to add after, repeated at the start of `new`, or the sentence to correct), and the rest of the page stays as it is; give a page one entry, with all its edits in the order they apply. update replaces the whole file and removes what its content leaves out: use it only for a page you read whole and rewrite on purpose. `path` is the page's id, relative to the root. `content` is required for create and update, `edits` for edit; delete and move carry neither. `dw apply` refuses the whole list when an edit's old text is not in its page or is there more than once, when a page would link to a page that does not exist, name an anchor that is not in the project, or share its title with another page. No markdown and no prose outside the JSON."
+  },
+  "context": {
+    "L0": [
+      "brief",
+      "team"
+    ],
+    "L1": [
+      "text:workspace-rules"
+    ]
+  },
+  "phases": [
+    {
+      "kind": "plan",
+      "id": "map",
+      "title": "Map",
+      "goal": "Map the repository into the pages a session working here needs. Read the code first: the repository's layout, each part's build files, entry points, routes, entities and migrations, configuration and tests. The documents the brief names are hints: list the claims you take from them and open the code each one names. Then plan the work items: each is one subject area a Writer drafts from the code in one session, with its pages (id, title, one-line summary), the paths each page describes (its anchors, each existing), the questions a session working there would ask that the pages answer, and the pages they link to. Cover what a change in each part depends on (its domain flow, data, interfaces, configuration, build and checks) before anything rarer. Plan one more item, the overview (text:page-format): it depends on every other item, so it is written last, from their pages. When the brief asks for the overview alone, plan that one item, written from the code's layout, entry points and build files, linking the pages the root already has.",
+      "owner": "Architect",
+      "reviewers": [
+        "Verifier"
+      ],
+      "reviewTiming": "paired",
+      "maxItems": 16,
+      "itemSize": "One item is one subject area a Writer can read from the code in one session: one to three pages that share their code. A part of the repository too large for one session is several items, split by subject (a domain flow, the data, the interfaces, the build), never by folder alone.",
+      "artifact": {
+        "name": "plan.md",
+        "sections": [
+          "Parts of the repository",
+          "Work items (pages, anchors, questions, links)",
+          "Hints checked",
+          "Left out"
+        ]
+      },
+      "context": {
+        "L1": [
+          "text:page-format"
+        ]
+      }
+    },
+    {
+      "kind": "execute",
+      "id": "write",
+      "title": "Write",
+      "goal": "Draft the item's pages from the code, each as its whole file at .dw/context-review/<this run id>/pages/<page id>, following text:page-format: open every path and name you write, and give a command only when it exists in the repository. Commit nothing: the drafts are under .dw/, which git ignores.",
+      "items": "map",
+      "assignees": [
+        "Writer"
+      ],
+      "reviewers": [
+        "Verifier"
+      ],
+      "reviewTiming": "paired",
+      "maxRevisions": 1,
+      "reviewFocus": {
+        "Verifier": "the item's drafts under .dw/context-review/<this run id>/pages/, against the code each names: open every anchor and every path, class, table, endpoint, setting and command a page cites, and quote what you ran. A claim the code does not hold, a path that does not exist, a command the repository does not have, a secret or license text copied into a page, or a question of the item's plan that its pages do not answer is a major issue. For the overview: a part it names that does not exist, a link that names no page, a kind of change sent to the wrong part, or a class, file, table, endpoint or setting in it, is a major issue. Change nothing."
+      },
+      "context": {
+        "L1": [
+          "artifact:plan.md",
+          "text:page-format"
+        ]
+      }
+    },
+    {
+      "kind": "synthesize",
+      "id": "merge",
+      "title": "Change-list",
+      "goal": "Turn the drafts under .dw/context-review/<this run id>/pages/ into one change-list for the project's knowledge root: a create for each new page, an update where a page of that id exists, a delete for an existing page the new pages replace. Before you emit it, check what dw apply refuses: every [[link]] names a page of the list or of the root, every anchor exists in the project, no two pages share a title.",
+      "owner": "Writer",
+      "reviewers": [
+        "Verifier"
+      ],
+      "reviewTiming": "paired",
+      "artifact": {
+        "name": "context-changes.json",
+        "sections": [
+          "version",
+          "changes"
+        ]
+      },
+      "instructions": [
+        "Emit the artifact as a single JSON object matching text:changelist-format: no markdown, no prose outside the JSON. Build it with a script from the drafts into a file under .dw/context-review/<this run id>/, check it with the same script (every page whole, valid JSON), and store it with bus_artifact put and that file's absolute path as `file`: the pages are too long to write in one call, and an abbreviated list is applied as it is.",
+        "Verifier: approve the list only when each page is a draft you or the write phase checked against the code, each link and anchor resolves, and a delete names a page the list replaces. Open the files yourself and quote what you ran."
+      ],
+      "context": {
+        "L1": [
+          "artifact:plan.md",
+          "text:changelist-format",
+          "text:page-format"
+        ]
+      }
+    }
+  ],
+  "escalation": {
+    "triggers": [
+      "A change to the repository outside .dw/ that the work seems to need",
+      "A secret, credential or license the pages would have to quote",
+      "Business context the code cannot show"
+    ]
+  },
+  "bus": {
+    "topics": [
+      "decisions"
+    ],
+    "maxMessagesPerAgent": 120
+  }
+}

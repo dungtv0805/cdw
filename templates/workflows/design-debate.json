@@ -1,8 +1,8 @@
 {
   "id": "design-debate",
   "name": "Design decision debate",
-  "description": "Advocate and Skeptic cross-examine a design proposal claim by claim (specialists join when the brief needs them); the Synthesizer writes the decision record from the claims that stood, with numbered decisions.",
-  "whenToUse": "A design, architecture or technology choice must be evaluated and decided, with its trade-offs recorded.",
+  "description": "One contested design choice, decided with evidence. First the frame, from the brief and the high-level pages and not from the code: the Synthesizer states the decision, who lives with it, the drivers, the options and what must hold, as numbered points H<n>, and the Skeptic checks that nothing is missing. Then the Advocate and the Skeptic cross-examine the options claim by claim against the frame, with evidence from the code and the data (specialists join when the brief needs them). The trade-offs that depend on business priorities go to the user, and the Synthesizer writes the decision record from the claims that stood: every decision D<n> traces to the frame's points, and each point is settled or deferred with its reason.",
+  "whenToUse": "A design, architecture or technology choice with more than one sound answer must be evaluated and decided, with its trade-offs recorded. Use domain-debate when the choice is how a business flow changes, and product-design when a feature needs a spec, not a verdict.",
   "requestTypes": [
     "design-review",
     "adr",
@@ -23,6 +23,9 @@
       "agent": "synthesizer"
     }
   ],
+  "texts": {
+    "frame-guide": "## The frame\n\nThe frame states the decision before anyone argues it, so both sides argue the same question and the record cannot drop a part of it. Write it from the brief and the high-level pages (the map of the system, the business view, the decisions already taken), not from the code: the evidence is the debate's to bring.\n\n1. **The decision**: the question to decide, in one or two sentences, and why it is asked now.\n2. **Who lives with it**: the users, the operators and the people who maintain it, and what each needs from the outcome.\n3. **Drivers**: what the choice must satisfy and what it trades (cost, risk, speed, reversibility), each stated so an option can be checked against it.\n4. **Options**: the ways on the table, each in a line: the one the brief proposes, the sound alternatives, and doing nothing. Do not rank them.\n5. **What must hold**: what no option may break (a decision already taken, a commitment, a rule).\n6. **Open decisions**: what only the user can decide (the priority between two drivers, a risk to accept), each with its options.\n\nNumber the points H1, H2, …, one per question to decide, driver and constraint, and return each in `points`: the record settles or defers every one. Number them with whole numbers through the whole document, never inside a section (H3.1, H3a): the engine reads only H<n>, and any other id costs a round.\n\nReviewer: before you open the draft, list from the same pages the drivers, the options and the constraints you see. A driver, an option or a constraint the frame leaves out, an option ranked before the debate, or a point nobody could check an option against, is a major issue."
+  },
   "context": {
     "L0": [
       "brief",
@@ -35,62 +38,92 @@
   },
   "phases": [
     {
-      "kind": "explore",
-      "id": "positions",
-      "title": "Positions",
-      "goal": "The Advocate states the case for, the Skeptic the case against, the Synthesizer the decision criteria.",
-      "mayNeed": [
-        "architecture",
-        "security-offense",
-        "operations",
-        "compliance"
+      "kind": "synthesize",
+      "id": "frame",
+      "title": "Frame",
+      "goal": "State the decision before anyone argues it, following text:frame-guide: the question, who lives with it, the drivers, the options and what must hold. The Skeptic checks that nothing is missing.",
+      "owner": "Synthesizer",
+      "reviewers": [
+        "Skeptic"
+      ],
+      "reviewTiming": "paired",
+      "maxRevisions": 1,
+      "artifact": {
+        "name": "frame.md",
+        "sections": [
+          "The decision",
+          "Who lives with it",
+          "Drivers",
+          "Options",
+          "What must hold",
+          "Open decisions"
+        ]
+      },
+      "instructions": [
+        "Number the points H1, H2, … in the document and return each in `points`."
       ],
       "context": {
         "L1": [
-          "knowledge:type=decision",
-          "knowledge:type=rule,topic=evidence"
+          "text:frame-guide",
+          "knowledge:type=overview",
+          "knowledge:type=domain",
+          "knowledge:type=decision"
         ],
         "L2": [
           "knowledge:type=fact"
         ]
+      },
+      "trace": {
+        "prefix": "H"
       }
     },
     {
       "kind": "debate",
       "id": "debate",
       "title": "Debate",
-      "goal": "Test every argument against the criteria until the decision is clear or the disagreement is stated precisely.",
+      "goal": "Test the options against the frame's points until the decision is clear or the disagreement is stated precisely. In the opening round each side states its claims point by point, with evidence from the code and the data: the Advocate the case for the proposal and what it takes to work, the Skeptic how it fails and which option is better. A driver or an option the frame misses is your first claim. Put in blockingQuestions each trade-off only the user can settle, with its options and your recommendation.",
+      "participants": [
+        "Advocate",
+        "Skeptic"
+      ],
       "maxRounds": 3,
-      "context": {
-        "L1": [
-          "phase:positions",
-          "knowledge:type=rule,topic=evidence"
-        ]
-      },
       "protocol": "cross-examination",
       "mayNeed": [
         "architecture",
         "security-offense",
         "operations",
         "compliance"
-      ]
+      ],
+      "context": {
+        "L1": [
+          "artifact:frame.md",
+          "knowledge:type=rule,topic=evidence"
+        ],
+        "L2": [
+          "knowledge:type=overview",
+          "knowledge:type=fact",
+          "knowledge:type=decision"
+        ]
+      }
     },
     {
       "kind": "escalate",
       "id": "decide",
       "title": "Decide",
-      "goal": "Bring the user only the trade-offs that depend on business priorities."
+      "goal": "Bring the user only the trade-offs that depend on business priorities, each with its options and the team's recommendation."
     },
     {
       "kind": "synthesize",
       "id": "record",
       "title": "Decision record",
-      "goal": "Write the decision record and have both debaters confirm it represents their arguments fairly.",
+      "goal": "Write the decision record from the claims that stood and the user's decisions, and have both debaters confirm it represents their arguments fairly. Every decision D<n> traces to the points of the frame it settles; every point is settled by a decision or deferred with its reason.",
       "owner": "Synthesizer",
       "reviewers": [
         "Advocate",
         "Skeptic"
       ],
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
       "artifact": {
         "name": "adr.md",
         "sections": [
@@ -105,6 +138,7 @@
       "context": {
         "L1": [
           "phase:debate",
+          "artifact:frame.md",
           "knowledge:type=rule,topic=evidence",
           "knowledge:type=rule,topic=specification"
         ],
@@ -113,7 +147,10 @@
         ]
       },
       "trace": {
-        "prefix": "D"
+        "prefix": "D",
+        "from": [
+          "frame"
+        ]
       }
     }
   ],

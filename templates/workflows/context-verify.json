@@ -1,91 +1,105 @@
 {
   "id": "context-verify",
   "name": "Verify project context",
-  "description": "Audit existing context for staleness, contradictions, and completeness. Flag issues for resolution.",
-  "whenToUse": "Periodic health check of project context, or before major workflow runs to ensure context is current.",
-  "requestTypes": ["context-verify", "verify-context", "audit-knowledge", "context-health"],
+  "description": "An audit of the project's knowledge pages against the project as it is now. The Auditor goes through every page for staleness and missing parts, the Challenger looks for what the pages get wrong or say against each other, each on its own. The user decides the contradictions only they can resolve, and the Reporter writes one report with the fixes ranked; both auditors check the findings that are not theirs.",
+  "whenToUse": "A periodic health check of the project's pages, or before a large run that will rely on them. Run context-update with the report to fix what it finds.",
+  "requestTypes": [
+    "context-verify",
+    "verify-context",
+    "audit-knowledge",
+    "context-health"
+  ],
   "team": [
-    { "id": "Auditor", "agent": "reviewer", "perspective": "Systematically check context files for issues, staleness, and contradictions." },
-    { "id": "Challenger", "agent": "skeptic", "perspective": "Challenge assumptions, probe for hidden contradictions, test invalidation conditions." },
-    { "id": "Reporter", "agent": "synthesizer", "perspective": "Compile findings into actionable report with prioritized fixes." }
+    {
+      "id": "Auditor",
+      "agent": "reviewer",
+      "perspective": "Systematically check context files for issues, staleness, and contradictions."
+    },
+    {
+      "id": "Challenger",
+      "agent": "skeptic",
+      "perspective": "Challenge assumptions, probe for hidden contradictions, test invalidation conditions."
+    },
+    {
+      "id": "Reporter",
+      "agent": "synthesizer",
+      "perspective": "Compile findings into actionable report with prioritized fixes."
+    }
   ],
   "texts": {
-    "audit-checklist": "## Context Audit Checklist\n\n**Staleness checks:**\n- [ ] Check `invalidatedBy` conditions against current state\n- [ ] Verify timestamps are recent (flag if >30 days old)\n- [ ] Check if technology versions have changed\n- [ ] Verify file paths referenced still exist\n\n**Contradiction checks:**\n- [ ] Cross-reference facts with decisions\n- [ ] Check for conflicting statements across files\n- [ ] Verify perspectives don't contradict facts\n- [ ] Check decision rationales are still valid\n\n**Completeness checks:**\n- [ ] All required sections present in files\n- [ ] Headers properly formatted\n- [ ] Rationale present for all decisions\n- [ ] Sources cited for facts\n\n**Severity levels:**\n- **Critical**: Contradictions that could cause incorrect agent behavior\n- **Warning**: Stale content that may mislead\n- **Info**: Minor issues or improvement suggestions"
+    "audit-checklist": "## Context audit checklist\n\n**Staleness:** a decision whose `invalidatedBy` condition now holds; a page whose `updated` date is older than the last change of the paths it describes (`git log -1 --format=%cs -- <path>`); a version, a path or a command the page names that the project no longer has.\n\n**Contradictions:** two pages that say different things of one subject; a high-level page (the overview, the business view) that a detail page contradicts; a perspective that contradicts a fact; a decision whose rationale no longer holds.\n\n**Completeness:** a page without front matter, `title`, `type` or `summary`; a decision without its rationale; a fact without its source; a part of the project no page covers and the overview does not name.\n\n**Severity:** critical for what would make a session act wrongly (a contradiction, a rule that no longer holds); warning for stale content that may mislead; info for the rest. A finding names the page, quotes the line, and quotes what you ran to check it."
   },
   "context": {
-    "L0": ["brief", "team", "text:audit-checklist"],
-    "L1": []
+    "L0": [
+      "brief",
+      "team",
+      "text:audit-checklist"
+    ],
+    "L1": [
+      "knowledge:type=overview"
+    ],
+    "L2": [
+      "knowledge:type=fact",
+      "knowledge:type=rule",
+      "knowledge:type=decision",
+      "knowledge:type=domain",
+      "knowledge:type=perspective"
+    ]
   },
   "phases": [
     {
       "kind": "explore",
-      "id": "inventory",
-      "title": "Inventory context files",
-      "goal": "Auditor lists all context files and their metadata (type, source, confidence, updated date).",
-      "participants": ["Auditor"],
+      "id": "audit",
+      "title": "Audit",
+      "goal": "Audit the pages of the project's knowledge root (the list in this prompt) against the project as it is, following text:audit-checklist. Auditor: every page, for staleness and missing parts. Challenger: what the pages get wrong or say against each other: open the code a page describes and test what it claims. Report each finding with its page, the line, its severity and what you ran.",
+      "participants": [
+        "Auditor",
+        "Challenger"
+      ],
       "instructions": [
-        "List all files in .claude/context/ recursively",
-        "Parse headers from each file",
-        "Create inventory with: path, type, source, confidence, updated, size",
-        "Flag files without proper headers",
-        "Note files that haven't been updated in >30 days"
-      ]
-    },
-    {
-      "kind": "explore",
-      "id": "deep-audit",
-      "title": "Deep content audit",
-      "goal": "Challenger probes each file for issues, testing invalidation conditions and looking for contradictions.",
-      "participants": ["Challenger"],
-      "context": { "L1": ["phase:inventory"] },
-      "instructions": [
-        "For each decision with `invalidatedBy`, check if conditions are now true",
-        "Cross-reference facts across files for contradictions",
-        "Verify referenced file paths still exist in project",
-        "Check if technology versions in facts match current project",
-        "List all findings with severity level"
-      ]
-    },
-    {
-      "kind": "debate",
-      "id": "prioritize",
-      "title": "Prioritize findings",
-      "goal": "Debate the severity and priority of each finding. Agree on what needs immediate action vs. future cleanup.",
-      "participants": ["Auditor", "Challenger"],
-      "maxRounds": 2,
-      "context": { "L1": ["phase:deep-audit"] },
-      "instructions": [
-        "Review each finding's severity classification",
-        "Debate borderline cases",
-        "Agree on priority order for fixes",
-        "Identify which issues need user input"
+        "Start from the high-level pages (the overview, the business view): a wrong map misleads every run, so check each part and flow it names against the project first.",
+        "Read-only: change no page. Put in blockingQuestions each contradiction only the user can resolve, with the two readings as options."
       ]
     },
     {
       "kind": "escalate",
       "id": "user-review",
-      "title": "User review of critical issues",
-      "goal": "Present critical issues to user for decision on how to resolve contradictions or confirm stale facts."
+      "title": "User review",
+      "goal": "Ask the user how to resolve the contradictions only they can resolve, and to confirm what looks stale."
     },
     {
       "kind": "synthesize",
       "id": "report",
       "title": "Verification report",
-      "goal": "Compile findings into a structured report with actionable recommendations.",
+      "goal": "Write the audit report: the state of the pages in one line (good, needs attention or critical), the critical issues and the warnings ranked, each with the page, the evidence and the edit that fixes it, and when to audit next. Both auditors check the findings that are not theirs.",
       "owner": "Reporter",
-      "reviewers": ["Auditor", "Challenger"],
+      "reviewers": [
+        "Auditor",
+        "Challenger"
+      ],
+      "reviewTiming": "paired",
+      "maxRevisions": 1,
       "artifact": {
         "name": "verification-report.md",
-        "sections": ["Executive summary", "Critical issues", "Warnings", "Recommendations", "Files audited", "Next audit date"]
+        "sections": [
+          "Executive summary",
+          "Critical issues",
+          "Warnings",
+          "Recommendations",
+          "Files audited",
+          "Next audit date"
+        ]
       },
-      "context": { "L1": ["phase:prioritize", "decisions"] },
       "instructions": [
-        "Summarize overall context health (good/needs-attention/critical)",
-        "List critical issues with recommended fixes",
-        "List warnings with suggested actions",
-        "Provide specific file edits needed",
-        "Recommend next audit timeframe based on findings"
-      ]
+        "Read both audits in full on the bus (`bus_history` with thread `audit`): the summaries in this prompt are cut short.",
+        "Auditor, Challenger: check the findings that are not yours against the project. A finding you cannot reproduce, a severity that is wrong, or a finding of yours the report left out, is a major issue."
+      ],
+      "context": {
+        "L1": [
+          "phase:audit",
+          "decisions"
+        ]
+      }
     }
   ],
   "escalation": {
@@ -95,5 +109,10 @@
       "Invalidation condition is ambiguous"
     ]
   },
-  "bus": { "topics": ["findings", "issues"] }
+  "bus": {
+    "topics": [
+      "findings",
+      "issues"
+    ]
+  }
 }

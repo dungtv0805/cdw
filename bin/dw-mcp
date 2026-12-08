@@ -1,0 +1,22 @@
+#!/bin/sh
+# workflow-bus MCP server of host mode (stdio): the bus tools and the conductor's
+# tools (dw_start, dw_next, dw_submit, dw_answer, dw_status). In a source checkout
+# it runs the TypeScript sources through tsx; otherwise it runs the built bundle.
+SELF="$0"
+while [ -L "$SELF" ]; do
+  LINK="$(readlink "$SELF")"
+  case "$LINK" in
+    /*) SELF="$LINK" ;;
+    *) SELF="$(dirname "$SELF")/$LINK" ;;
+  esac
+done
+ROOT="$(cd "$(dirname "$SELF")/.." && pwd)"
+# A host started from the Dock may give its servers a PATH without node: dw host recorded the node it ran with
+if [ -n "$DW_NODE" ] && [ -x "$DW_NODE" ]; then
+  PATH="$(dirname "$DW_NODE"):$PATH"
+  export PATH
+fi
+if [ -x "$ROOT/node_modules/.bin/tsx" ] && [ -f "$ROOT/src/dw/host/mcp-main.ts" ]; then
+  exec "$ROOT/node_modules/.bin/tsx" "$ROOT/src/dw/host/mcp-main.ts" "$@"
+fi
+exec node "$ROOT/dist/dw/mcp.js" "$@"

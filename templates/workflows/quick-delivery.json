@@ -1,8 +1,8 @@
 {
   "id": "quick-delivery",
   "name": "Quick delivery",
-  "description": "A small, clear change in one short run: the Architect and the Engineer settle the approach in a short cross-examination, the Architect plans at most three items, the Engineer implements them test first, and one reviewer reviews the result.",
-  "whenToUse": "A small change whose scope is clear from the brief \u2014 one behaviour, a few files: a flag, a small command, a fix whose cause is known. Use feature-delivery when the scope is unclear or the change needs a written spec, and bugfix when the cause is not known yet.",
+  "description": "A small, clear change in one short run. The Architect writes the plan, which opens with the direction in a few lines (what changes for whom, the way taken and the one left, where it lands) and holds at most three work items; the Engineer, who will build it, reviews it in the same round. The Engineer implements the items test first, and one Reviewer reviews the result. The user is asked only when the plan raises a decision that is theirs.",
+  "whenToUse": "A small change whose scope and way are clear from the brief: one behaviour, a few files, a flag, a small command, a fix whose cause is known. Use feature-delivery when the way is open or the change needs a written spec, and bugfix when the cause is not known yet.",
   "requestTypes": [
     "quick-delivery",
     "small-change",
@@ -24,7 +24,7 @@
     }
   ],
   "texts": {
-    "plan-guide": "At most three items, each one reviewable change with its tests: a behaviour, not a layer. Each item names the files and the extension point it touches, and its acceptance names the test that fails first and the commands to run. Nothing beyond the brief.",
+    "plan-guide": "The plan opens with the direction in five lines at most, written before you read the code in detail, from the brief and the high-level pages (the business view, the map of the system): what changes and for whom, the way taken and the sound one left with its reason, where the change lands, and what it must not break. Name each business function it touches by the code link the business view gives (`#codelink/<area>/<function>`), and reach its code by searching the pages for that keyword before you read the code. Then at most three items, each one reviewable change with its tests: a behaviour, not a layer. Each item names the files and the extension point it touches, and its acceptance names the test that fails first and the commands to run. Nothing beyond the brief. A decision the change needs that is the user's (what users see, who may do it) goes in `blockingQuestions` with its options and your recommendation: the user is asked before the work starts.",
     "workspace-rules": "You work in the project directory, on the branch that is checked out: never create, switch or delete branches. Run `git status` before your first change; changes you did not make are not yours, so never stage, revert or delete them. Follow the rules given in this prompt, then the project's conventions (CLAUDE.md, the code around the change). Test first: a failing test for each behaviour, then the code, then the related test suite. Commit each work item, and each round of fixes, once its checks pass: stage only the files you changed (`git add <paths>`, never `-A` or `.`), with a message in the project's commit convention (CLAUDE.md, recent `git log`). Never push, merge, rebase, amend, reset, stash, force anything or rewrite history. Never commit secrets, credentials or build output. List each commit (short sha and subject) and each changed file in `changes`, and each check you ran with its outcome in `verification`.",
     "review-checklist": "Review the commits listed under the delivered work (`git show <sha>`, or `git diff <first>^..<last>`), not their descriptions. Check that: what the brief asks is delivered, or reported as open; each work item meets its acceptance criteria; tests exist, fail without the change and pass with it; the project's checks (tests, typecheck, lint, build: whatever it uses) pass when you run them; errors and edge cases are handled; there are no secrets, injection risks or unsafe commands; the code follows the existing patterns; there is no dead code, debug output or unrelated change; commits are scoped and follow the convention. Run the checks yourself and quote each command with its result: a verdict without them is not evidence. For each new or changed test, name the change that makes it fail; a test that would pass without it is a major issue. Go through the rules given in this prompt one by one and report each as kept or broken."
   },
@@ -51,22 +51,34 @@
   },
   "phases": [
     {
-      "kind": "debate",
-      "id": "align",
-      "title": "Align",
-      "goal": "Agree how to make the change: where it goes (files, extension point), the test that proves it, and what it must not break.",
-      "participants": [
-        "Architect",
+      "kind": "plan",
+      "id": "plan",
+      "title": "Plan",
+      "goal": "Settle how to make the change and plan it, following text:plan-guide: the direction in a few lines, then at most three small work items. The Engineer reviews it as the one who will build it.",
+      "owner": "Architect",
+      "reviewers": [
         "Engineer"
       ],
-      "maxRounds": 2,
-      "protocol": "cross-examination",
+      "reviewTiming": "paired",
+      "maxRevisions": 1,
+      "maxItems": 3,
+      "artifact": {
+        "name": "plan.md",
+        "sections": [
+          "Direction",
+          "Work items"
+        ]
+      },
       "instructions": [
-        "Read the code the change touches before you state a claim; claims cite file and symbol."
+        "Reach the code the change touches through the code links of the functions it names: search the knowledge pages for each (`grep -rn '<keyword>' <the folder of the pages listed in this prompt>`); each leads to the code page section and the files it anchors. Then read that code before you name a file or an extension point: an item cites file and symbol.",
+        "Engineer: open the code the items name. An item that cannot be built as written, a test that would pass without the change, something the change breaks that the plan does not name, or a simpler sound way the direction leaves out, is a major issue."
       ],
       "context": {
         "L1": [
-          "knowledge:type=rule,topic=evidence"
+          "text:plan-guide",
+          "knowledge:type=rule,topic=planning",
+          "knowledge:type=overview",
+          "knowledge:type=domain"
         ],
         "L2": [
           "knowledge:type=decision",
@@ -78,30 +90,7 @@
       "kind": "escalate",
       "id": "decide",
       "title": "Decide",
-      "goal": "Ask the user only what blocks the change."
-    },
-    {
-      "kind": "plan",
-      "id": "plan",
-      "title": "Plan",
-      "goal": "Plan at most three small work items from the agreed approach.",
-      "owner": "Architect",
-      "reviewers": [],
-      "maxItems": 3,
-      "artifact": {
-        "name": "plan.md",
-        "sections": [
-          "Approach",
-          "Work items"
-        ]
-      },
-      "context": {
-        "L1": [
-          "phase:align",
-          "text:plan-guide",
-          "knowledge:type=rule,topic=planning"
-        ]
-      }
+      "goal": "Ask the user only what the plan found to be theirs to decide."
     },
     {
       "kind": "execute",
@@ -119,7 +108,6 @@
           "knowledge:type=rule,topic=implementation"
         ],
         "L2": [
-          "phase:align",
           "knowledge:type=fact"
         ]
       }
@@ -133,6 +121,7 @@
       "reviewers": [
         "Reviewer"
       ],
+      "reviewTiming": "paired",
       "maxRevisions": 1,
       "context": {
         "L1": [
@@ -143,7 +132,6 @@
         ],
         "L2": [
           "artifact:plan.md",
-          "phase:align",
           "knowledge:type=fact"
         ]
       }

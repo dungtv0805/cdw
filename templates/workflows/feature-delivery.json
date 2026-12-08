@@ -1,8 +1,8 @@
 {
   "id": "feature-delivery",
   "name": "Feature delivery",
-  "description": "End to end in one run, specified top-down: PM, Architect and Engineer align on a feature (specialists join the alignment and the review when the brief needs them), the PM writes the spec with numbered requirements, the Architect plans small work items that each trace to the requirements they deliver, the Engineer implements and commits them one by one, and an independent Reviewer reviews the delivered changes against the traced requirements until they are approved.",
-  "whenToUse": "A feature or change should be specified, planned, implemented and reviewed in this project, not only designed. Start from an existing spec with --artifact spec.md=<path>.",
+  "description": "End to end in one run, decided top-down, each document tracing to the one above it. First the direction, from the high-level view (the brief, the business view, the map of the system, the decisions taken) and not from the code: the Architect writes what changes for whom, every decision the change needs with who decides it, the approach chosen among the sound ones and the shape of the change, as numbered points H<n>; the PM and the Engineer review it, and what only the user can decide goes to the user before anything else is written. Then the PM writes the spec (requirements R<n>, each tracing to the direction), the Architect plans small work items (each tracing to the requirements it delivers), the Engineer implements and commits them one by one, and an independent Reviewer reviews the delivered change against the traced requirements.",
+  "whenToUse": "A feature or change to specify, plan, implement and review in this project, where the way to do it is open or the requirements are not written yet. Start from documents that exist with --artifact: direction.md=<path> (from product-design or domain-debate) skips the direction, spec.md=<path> skips the spec. Use quick-delivery when the change is small and its way is clear from the brief, and domain-debate first when the change is to a business flow whose decisions the business must settle.",
   "requestTypes": [
     "feature-delivery",
     "end-to-end",
@@ -38,8 +38,9 @@
     }
   ],
   "texts": {
-    "definition-of-done": "The spec is done when: the user problem and success criteria are explicit; goals and non-goals are listed; every requirement is testable; each key decision has its rationale and the rejected alternative; risks have mitigations; open questions have an owner. Number every requirement R1, R2, \u2026 in the document and return each as a point, so the plan can trace to it.",
-    "plan-guide": "Each work item is one reviewable change that one person finishes in one sitting: a behaviour with its tests, not a layer or a file. Its goal names the files and interfaces it touches when they are known; its acceptance criteria are checks someone can run (a command and its expected result) or inspect. Order the items so each builds on finished ones, and list in dependsOn only real prerequisites. The first item may set up shared scaffolding; the last one updates the docs when users see the change. Each item names in tracesTo the requirements (R<n>) it delivers; a requirement no item delivers is deferred with its reason. Scaffolding and documentation items trace to the requirements they serve.",
+    "direction-guide": "## The direction\n\nThe direction is the top of this run: the spec, the plan and the work each trace to its points, so it is short and it decides. It is written before any detail, from the high-level view: the brief, the business view (the domain pages), the map of the system (the overview pages) and the decisions already taken. Open a detail page, the code or the data only to confirm that a way is possible or to tell two ways apart, never to find the way: a direction read off the code repeats what the code does today.\n\n1. **The change**: what is asked and why, in the words of the people who use the system, and what must stay as it is.\n2. **Who is affected**: each actor (a role, another system, an operator), what it does, sees and decides today, and after the change.\n3. **Decision points**: every decision the change needs, one per point: what is decided; who or what decides it (a role at a moment on a screen, a rule and who keeps it, a setting set in advance and by whom, or derived from which data); the options and what each means for the actors; the one the direction takes, or that nothing settles it yet. An element the change adds while a flow runs (a step, a task, a notice, a state) needs every decision an element of its kind needs elsewhere: what was chosen in advance for the others does not exist for it. What happens today does not settle a point of the changed flow. A decision the user already took is carried whole, in the user's words, as the answer to its point: it is not an option to weigh again. A part of it the team finds unneeded or costly stays in, and goes under Open decisions with the reason and the cost, for the user to drop.\n4. **Approach**: the ways to do it at the level of parts and flows, at least two when more than one is sound, with what each costs and risks; the one chosen and why the others lose.\n5. **Shape**: the parts that change and how they connect, in a few lines, and what the change must not touch. No file, class or field: the plan names those. Name each business function the change touches by the code link the business view gives it (`#codelink/<area>/<function>`, under a domain page's Code references): once the user's decisions are in, the plan reaches the code by searching the pages for these keywords.\n6. **Open decisions**: what only the user can decide, each with its options and your recommendation, worded so its owner can answer without reading code. Return each in `blockingQuestions` too: the user is asked before the next document is written.\n\nNumber the points H1, H2, … and return each in `points`: one per thing a later document must carry (a behaviour for an actor, a decision point, a constraint), stated so someone can check it. Number them with whole numbers through the whole document, never inside a section (H3.1, H3a): the engine reads only H<n>, and any other id costs a round. A heading is not a point.\n\nReviewers: before you open the draft, write your own list from the same pages: the decisions the change needs and the way you would take. Then compare. A decision the change needs that no point names, a decision settled by what the code does today or by a mechanism before who decides it, a sound way the options leave out, a point nobody could check, or a point that narrows, reinterprets or drops a part of a decision the user already took, is a major issue.",
+    "definition-of-done": "The spec says what the direction asks, as requirements someone can test; it does not choose the way again. It starts with the direction it follows in five lines at most (the change, the approach chosen, the user's decisions) and never repeats the options. It is done when: the user problem and success criteria are explicit; goals and non-goals are listed; every requirement is testable; each key decision has its rationale and the rejected alternative; risks have mitigations; open questions have an owner. Number every requirement R1, R2, … in the document and return each as a point with the direction points it carries in `tracesTo`; a direction point no requirement carries is deferred with its reason. Number them with whole numbers through the whole document (never R4a or R4.1): the engine reads only R<n>, and any other id costs a round. A user's decision overrides the direction's own choice: write the requirement from the decision.",
+    "plan-guide": "The plan starts with the approach in five lines at most: the direction's shape as the items carry it out, and where each part of it lands in the code. Each work item is one reviewable change that one person finishes in one sitting: a behaviour with its tests, not a layer or a file. Its goal names the files and interfaces it touches when they are known; its acceptance criteria are checks someone can run (a command and its expected result) or inspect. Order the items so each builds on finished ones, and list in dependsOn only real prerequisites. The first item may set up shared scaffolding; the last one updates the docs when users see the change. Each item names in tracesTo the requirements (R<n>) it delivers; a requirement no item delivers is deferred with its reason. Scaffolding and documentation items trace to the requirements they serve.",
     "workspace-rules": "You work in the project directory, on the branch that is checked out: never create, switch or delete branches. Run `git status` before your first change; changes you did not make are not yours, so never stage, revert or delete them. Follow the rules given in this prompt, then the project's conventions (CLAUDE.md, the code around the change). Test first: a failing test for each behaviour, then the code, then the related test suite. Commit each work item, and each round of fixes, once its checks pass: stage only the files you changed (`git add <paths>`, never `-A` or `.`), with a message in the project's commit convention (CLAUDE.md, recent `git log`). Never push, merge, rebase, amend, reset, stash, force anything or rewrite history. Never commit secrets, credentials or build output. List each commit (short sha and subject) and each changed file in `changes`, and each check you ran with its outcome in `verification`.",
     "review-checklist": "Review the commits listed under the delivered work (`git show <sha>`, or `git diff <first>^..<last>`), not their descriptions. Check that: every requirement of spec.md is met or reported as open; each work item meets its acceptance criteria; tests exist, fail without the change and pass with it; the project's checks (tests, typecheck, lint, build: whatever it uses) pass when you run them; errors and edge cases are handled; there are no secrets, injection risks or unsafe commands; the code follows the existing patterns; there is no dead code, debug output or unrelated change; commits are scoped and follow the convention. Use each item's traces: every requirement is delivered by the items that trace to it, or reported as open. Run the checks yourself and quote each command with its result: a verdict without them is not evidence. For each new or changed test, name the change that makes it fail; a test that would pass without it is a major issue. Go through the rules given in this prompt one by one and report each as kept or broken."
   },
@@ -55,51 +56,52 @@
   },
   "phases": [
     {
-      "kind": "explore",
-      "id": "explore",
-      "title": "Explore",
-      "goal": "Each role analyses the request from its perspective and states a position: proposals, concerns and questions.",
-      "participants": [
+      "kind": "synthesize",
+      "id": "direction",
+      "title": "Direction",
+      "goal": "Decide where the change goes before any detail, following text:direction-guide: what changes for whom, every decision the change needs and who decides it, the approach chosen among the sound ones, the shape of the change, and what only the user can decide. The PM reviews it for the people who use the system, the Engineer for whether it can be built and tested in small steps.",
+      "owner": "Architect",
+      "reviewers": [
         "PM",
-        "Architect",
         "Engineer"
       ],
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
+      "artifact": {
+        "name": "direction.md",
+        "sections": [
+          "The change",
+          "Who is affected",
+          "Decision points",
+          "Approach",
+          "Shape",
+          "Open decisions"
+        ]
+      },
       "instructions": [
-        "Read the code the request touches and the project's docs (README, CLAUDE.md, docs/) before you form a position, and find out which modules are current."
+        "Read the pages given in full first: they are the high-level view. When the project has neither a business view nor a map of the system, read its README, CLAUDE.md and the top-level layout, not the implementation.",
+        "Number the points H1, H2, … in the document and return each in `points`.",
+        "PM: review from the users' side: each actor gets what the brief asks, each decision that is the user's is under Open decisions, and nothing is built that no actor needs.",
+        "Engineer: review from the code's side, through the pages: follow each code link the direction names to its code page (grep the keyword in the knowledge folder) and judge from those pages whether the chosen approach can be built and tested in small steps, and what it costs; an approach that cannot, or a cheaper sound one the options leave out, is a major issue. Open the source only for a claim no page settles, in the file the page's anchors name and by range, and put that claim in your knowledge result as missing. Do not ask for detail the plan will hold: the plan reads the code."
       ],
       "context": {
         "L1": [
+          "text:direction-guide",
           "artifact:spec.md",
+          "knowledge:type=domain",
+          "knowledge:type=overview",
           "knowledge:type=decision",
           "knowledge:type=rule,topic=evidence"
         ],
         "L2": [
           "knowledge:type=fact"
         ]
-      }
-    },
-    {
-      "kind": "debate",
-      "id": "align",
-      "title": "Align",
-      "goal": "Agree on scope, approach and how the work splits into small deliverable steps: the spec and the plan the team commits to.",
-      "participants": [
-        "PM",
-        "Architect",
-        "Engineer"
-      ],
-      "maxRounds": 3,
-      "context": {
-        "L1": [
-          "phase:explore",
-          "artifact:spec.md",
-          "knowledge:type=rule,topic=evidence"
-        ],
-        "L2": [
-          "knowledge:type=decision"
-        ]
+      },
+      "trace": {
+        "prefix": "H"
       },
       "mayNeed": [
+        "domain",
         "security-offense",
         "operations",
         "compliance"
@@ -109,43 +111,53 @@
       "kind": "escalate",
       "id": "decide",
       "title": "Decide",
-      "goal": "Ask the user only the questions that block the team and that only the user can answer."
+      "goal": "Ask the user the direction's open decisions, each with its options and the team's recommendation, and nothing the team can settle itself."
     },
     {
       "kind": "synthesize",
       "id": "spec",
       "title": "Spec",
-      "goal": "Write the agreed spec and get it approved by the Architect and the Engineer.",
+      "goal": "Write what the direction asks as testable requirements, following text:definition-of-done, and get it approved by the Engineer.",
       "owner": "PM",
       "reviewers": [
-        "Architect",
         "Engineer"
       ],
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
       "artifact": {
         "name": "spec.md",
         "sections": [
+          "Direction followed",
           "Problem and users",
           "Goals and success criteria",
           "Non-goals",
           "Requirements (testable)",
-          "Design overview",
           "Key decisions and rationale",
           "Risks and mitigations",
           "Open questions"
         ]
       },
+      "instructions": [
+        "Engineer: a requirement nobody could test, one that asks more than its direction points, or one that contradicts a user's decision is a major issue. Review it against the direction, the user's decisions and the pages; the code is the plan's to read: open it only for a requirement that states how the system behaves today, and by range."
+      ],
       "context": {
         "L1": [
-          "phase:align",
+          "artifact:direction.md",
           "text:definition-of-done",
           "knowledge:type=rule,topic=specification"
         ],
         "L2": [
-          "knowledge:type=decision"
+          "knowledge:type=domain",
+          "knowledge:type=overview",
+          "knowledge:type=decision",
+          "knowledge:type=fact"
         ]
       },
       "trace": {
-        "prefix": "R"
+        "prefix": "R",
+        "from": [
+          "direction"
+        ]
       },
       "mayNeed": [
         "security-defense"
@@ -155,11 +167,13 @@
       "kind": "plan",
       "id": "plan",
       "title": "Plan",
-      "goal": "Break the spec into small, ordered work items the Engineer can implement and verify one at a time.",
+      "goal": "Break the spec into small, ordered work items the Engineer can implement and verify one at a time, along the direction's shape.",
       "owner": "Architect",
       "reviewers": [
         "Engineer"
       ],
+      "reviewTiming": "paired",
+      "maxRevisions": 2,
       "maxItems": 10,
       "artifact": {
         "name": "plan.md",
@@ -170,15 +184,20 @@
           "Risks"
         ]
       },
+      "instructions": [
+        "This is where the code is read. Start from the code links the direction names (`#codelink/<area>/<function>`): search the knowledge pages for each (`grep -rn '<keyword>' <the folder of the pages listed in this prompt>`); each leads to the section of the code page that describes the function, and that page's anchors lead to the files. Open those, then the code, before you name a file or an interface. For a part the direction names without a code link, open the pages the list's summaries point to. A keyword no code page carries, or a part you had to find with no page, goes in your knowledge result as missing."
+      ],
       "context": {
         "L1": [
           "artifact:spec.md",
+          "artifact:direction.md",
           "text:plan-guide",
-          "knowledge:type=rule,topic=planning"
+          "knowledge:type=rule,topic=planning",
+          "knowledge:type=overview"
         ],
         "L2": [
-          "phase:align",
-          "knowledge:type=fact"
+          "knowledge:type=fact",
+          "knowledge:type=decision"
         ]
       },
       "trace": {
@@ -204,6 +223,7 @@
           "knowledge:type=rule,topic=implementation"
         ],
         "L2": [
+          "artifact:direction.md",
           "knowledge:type=fact"
         ]
       }
@@ -217,6 +237,7 @@
       "reviewers": [
         "Reviewer"
       ],
+      "reviewTiming": "paired",
       "maxRevisions": 2,
       "context": {
         "L1": [
@@ -228,6 +249,7 @@
         ],
         "L2": [
           "artifact:plan.md",
+          "artifact:direction.md",
           "knowledge:type=fact"
         ]
       },
@@ -239,6 +261,7 @@
   ],
   "escalation": {
     "triggers": [
+      "A decision of the change that only the business can make: who decides a piece of data, who acts, what users get",
       "A scope or priority trade-off that changes what users get",
       "Dropping or deferring a requirement the user asked for",
       "A cost, licensing or infrastructure commitment",

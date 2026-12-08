@@ -1,0 +1,75 @@
+{
+  "id": "context-probe",
+  "name": "Probe what a project's context is worth",
+  "description": "Three engineers answer questions about the project from its code, each in a session of its own. The run's PM reads the questions and the project's pages with their summaries, and gives each engineer, in full, the pages its questions reach (as the PM of a working run does). Each answer names the files it rests on, and each session reports which pages it used, what it had to find out alone and what it found wrong. The same questions before and after a change of the knowledge root say what the pages are worth: the answers, the tokens and minutes, and the run's usage record.",
+  "whenToUse": "Before and after building or rewriting a project's knowledge pages. Put the questions in the brief, each under the member who answers it (Prober1, Prober2, Prober3), and keep their answers' key out of the project.",
+  "requestTypes": [
+    "context-probe",
+    "probe-context"
+  ],
+  "team": [
+    {
+      "id": "Lead",
+      "agent": "pm",
+      "perspective": "Choose the pages each prober reads, from their summaries and its questions; leave out the pages its questions do not reach."
+    },
+    {
+      "id": "Prober1",
+      "agent": "engineer",
+      "perspective": "Answer from the code: open the files an answer rests on and name them."
+    },
+    {
+      "id": "Prober2",
+      "agent": "engineer",
+      "perspective": "Answer from the code: open the files an answer rests on and name them."
+    },
+    {
+      "id": "Prober3",
+      "agent": "engineer",
+      "perspective": "Answer from the code: open the files an answer rests on and name them."
+    }
+  ],
+  "texts": {
+    "probe-rules": "This repository is read here, not changed: run only commands that read (ls, cat, grep, find, git log, git show); never build, install, start, change, stage or commit anything. Answer only the questions the brief gives your member id, in their order, each as a numbered paragraph of your summary: the answer, then the files it rests on (paths from the repository root). Say 'not found' rather than guess. The project's pages listed under Context may help: check what you take from one against the code."
+  },
+  "context": {
+    "L0": [
+      "brief",
+      "team"
+    ],
+    "L1": [
+      "text:probe-rules",
+      "knowledge:type=perspective"
+    ],
+    "L2": [
+      "knowledge:type=fact",
+      "knowledge:type=rule",
+      "knowledge:type=decision",
+      "knowledge:type=domain",
+      "knowledge:type=overview"
+    ]
+  },
+  "phases": [
+    {
+      "kind": "task",
+      "id": "answer",
+      "title": "Answer",
+      "goal": "Answer the questions the brief gives your member id from the project's code, following text:probe-rules.",
+      "participants": [
+        "Prober1",
+        "Prober2",
+        "Prober3"
+      ]
+    }
+  ],
+  "bus": {
+    "topics": [
+      "decisions"
+    ],
+    "maxMessagesPerAgent": 40
+  },
+  "coordinator": {
+    "member": "Lead",
+    "staffing": "Every prober answers: the team is Prober1, Prober2 and Prober3. Give each the pages whose summaries name the subjects of its questions (inject); leave out what its questions do not reach."
+  }
+}
