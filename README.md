@@ -133,11 +133,11 @@ On Windows, in PowerShell, from inside the project:
 $env:CDW_HOST = 'kiro'; irm https://raw.githubusercontent.com/dungtv0805/cdw/main/install.ps1 | iex    # or: claude, codex
 ```
 
-With `dw` already installed, `dw host kiro` (or `claude`, `codex`) in the project does the same.
+With `dw` already installed, `dw host kiro` (or `claude`, `codex`) in the project does the same. From a git clone, on any system: `node <clone>/dist/dw/main.js host kiro` ([INSTALL.md › From a git clone](INSTALL.md#from-a-git-clone-macos-linux-windows)). After every update, run `dw host` again in each project: the agents' instructions are copied into it.
 
 | Host | Then | Status |
 |------|------|--------|
-| Kiro IDE | open and trust the folder, click the agent name at the bottom of the chat input, pick `dw`, write `design-debate <question>` | new, built on Kiro's documented agent and MCP settings |
+| Kiro IDE | open and trust the folder, keep Kiro's Workflows off (a dw template is not a Kiro workflow), click the agent name at the bottom of the chat input, pick `dw`, write a dw template and a question: `design-debate <question>` | new, built on Kiro's documented agent and MCP settings |
 | Claude Code | in a new session: `/dw-host design-debate <question>` | tested end to end |
 | Codex | ask Codex: `run dw design-debate <question>` | experimental: not tested yet |
 

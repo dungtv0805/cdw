@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- macOS or Linux. On Windows, host mode (Kiro IDE, Claude Code, Codex) installs from PowerShell: see [Windows](#windows). The tmux mode (`/dw`) needs WSL there.
+- macOS or Linux. On Windows, host mode (Kiro IDE, Claude Code, Codex) installs from PowerShell or from a [git clone](#from-a-git-clone-macos-linux-windows): see [Windows](#windows). The tmux mode (`/dw`) needs WSL there.
 - Node.js 20 or newer, with npm
 - Claude Code, with **Dynamic workflows** enabled in `/config` (without it Claude Code has no `Workflow` tool)
 - `curl` and `tar` for the install script (not needed for the plugin)
@@ -87,6 +87,44 @@ Options, as environment variables placed before `bash`:
 
 Then restart Claude Code (or reconnect `workflow-bus` with `/mcp`).
 
+## From a git clone (macOS, Linux, Windows)
+
+A clone of the repository is a complete install: the programs are bundled, so there is nothing to build and no npm install. Node.js runs them from the clone, with the same command on every system.
+
+1. Clone the repository once, into a folder that stays (the examples use `cdw` in your home folder):
+
+   ```bash
+   git clone https://github.com/dungtv0805/cdw.git ~/cdw           # macOS, Linux
+   git clone https://github.com/dungtv0805/cdw.git $HOME\cdw        # Windows (PowerShell)
+   ```
+
+2. In each project, wire the agent host you use:
+
+   ```bash
+   cd /path/to/your/project
+   node ~/cdw/dist/dw/main.js host kiro                              # or: claude, codex
+   node $HOME\cdw\dist\dw\main.js host kiro                          # Windows (PowerShell; in cmd, %USERPROFILE% for $HOME)
+   ```
+
+   The project's files point at the clone: keep the clone where it is, or run this again after you move it. Then follow the steps of your host: [Kiro IDE](#kiro-ide), [Claude Code](#claude-code) or [Codex](#codex-experimental).
+
+**A `dw` command (optional),** so you need not type the path to `main.js`:
+- macOS, Linux: `ln -sf ~/cdw/bin/dw ~/.local/bin/dw`, with `~/.local/bin` on your PATH. It is the whole dw CLI, the tmux mode included (`dw run`, `dw setup`, `dw init`).
+- Windows (PowerShell): a `dw.cmd` on your user PATH. Open a new window afterwards.
+
+  ```powershell
+  New-Item -ItemType Directory -Force $HOME\.cdw\bin | Out-Null
+  Set-Content $HOME\.cdw\bin\dw.cmd "@node `"$HOME\cdw\dist\dw\main.js`" %*" -Encoding ASCII
+  [Environment]::SetEnvironmentVariable('Path', [Environment]::GetEnvironmentVariable('Path', 'User') + ";$HOME\.cdw\bin", 'User')
+  ```
+
+**Update to a new version:**
+1. Pull: `git -C ~/cdw pull` (Windows: `git -C $HOME\cdw pull`).
+2. Run step 2 again in **each** project. The agents' instructions are copied into the project when you wire it, and only this rewrites them.
+3. Start a new session in the host: in Kiro, a new chat session with the `dw` agent (Kiro restarts `workflow-bus` by itself when its configuration changes); in Claude Code, a new session; Codex, start it again.
+
+A project you leave out at step 2 keeps the old files: the conductor's `dw_start` then refuses new runs and names the command to run. On Windows, a clone made before 2026-12-08 needs [one more step](#from-a-git-clone-on-windows), once.
+
 ## Agent hosts (host mode)
 
 Host mode runs a team on the subagents of the agent host you already work in: **Kiro IDE**, **Codex** or **Claude Code**. It needs no tmux and no Claude Code workflow tool:
@@ -116,34 +154,40 @@ On Windows, in PowerShell (details in [Windows](#windows)):
 $env:CDW_HOST = 'kiro'; irm https://raw.githubusercontent.com/dungtv0805/cdw/main/install.ps1 | iex    # or: claude, codex
 ```
 
+From a git clone, on any system: `node <clone>/dist/dw/main.js host kiro` (see [From a git clone](#from-a-git-clone-macos-linux-windows)).
+
 - `--host` installs the CLI as `--scope none` does. Add `--scope user` or `--scope project` to get the `/dw` commands as well.
-- It then runs `dw host <host>` in the current directory. Run it in each project, and again after an update.
+- It then runs `dw host <host>` in the current directory. Run it in each project, and again after every update: the agents' instructions are copied into the project.
 - `dw host` adds its server to an existing MCP configuration and leaves the other servers as they are.
 
 The files `dw host` writes hold this machine's paths: the installed `dw-mcp`, the node that runs it, and the project's `.dw`. Keep them out of git, and let each teammate run the command.
 
 ### Kiro IDE
 
+**Words used here.** A *dw template* (`design-debate`, `feature-delivery`, …; the README calls them workflow templates) is a team process that dw defines, and a *dw run* is one run of it by the dw engine, with its files in `.dw/runs/<run>/`. Neither is a **Kiro workflow**: Kiro's Workflows feature runs recipes of its own (`.kiro/workflows/`) in the background, and dw does not use it. The `dw` agent is told so, and it has no tool that writes files or runs a Kiro workflow.
+
 `dw host kiro` writes:
 
 | File | What it is |
 |------|------------|
-| `.kiro/settings/mcp.json` | The `workflow-bus` server. Every dw tool is in `autoApprove`. `requestTimeout` is long enough for a subagent that waits on the bus for minutes (Kiro's default is 120 s per call). |
-| `.kiro/agents/dw.json` | The conductor, a custom agent. |
-| `.kiro/agents/dw-member.json` | The agent every member of the team runs as. |
+| `.kiro/settings/mcp.json` | The `workflow-bus` server: dw's MCP server, despite its name not a Kiro workflow. Every dw tool is in `autoApprove`. `requestTimeout` is long enough for a subagent that waits on the bus for minutes (Kiro's default is 120 s per call). |
+| `.kiro/agents/dw.json` | The conductor, a custom agent. Its tools: Kiro's read tools, `invoke_sub_agent` and the dw tools. |
+| `.kiro/agents/dw-member.json` | The agent every member of the team runs as. Its tools: Kiro's read, write, shell and web tools and the dw tools; it starts no sub-agents. |
 | `.kiro/agents/dw-navigator.json` | The read-only reviewer of the delivery templates: read and shell tools only. |
 
 Then:
 
 1. Open the folder in Kiro and **trust** it. An untrusted workspace does not load its custom agents or its MCP configuration, and asks before every MCP tool call. An open window picks up the new files on its own, between two turns.
 2. In the Kiro panel, the **MCP Servers** view shows `workflow-bus` as connected. Saving `.kiro/settings/mcp.json` (Cmd+S) reconnects it.
-3. Keep **Workflows** off (Workspace Configuration > Workflows). They stay off until you turn them on.
-   - With workflows on, Kiro runs custom-agent delegation as a background workflow.
+3. Keep Kiro's **Workflows** off for this workspace: in Workspace Configuration > Workflows, leave *Enable workflows* off. They are off until you turn them on, and a change applies to new chat sessions.
+   - With workflows on, Kiro runs a custom agent it delegates to as a background workflow run.
    - The conductor needs its sub-agents to run within its turn. That is how Kiro runs them with workflows off: in parallel, with the main agent waiting until all of them complete.
 4. In the chat, click the agent name (for example "Default") at the bottom of the chat input to open the agent picker, and pick **dw**. The switch applies to the current session from your next message.
-5. Write the template and your request, for example `design-debate Should this CLI keep its settings in a JSON file or in environment variables?`. Add `--unattended` when nobody will answer the team's questions; the team then decides each one by its recommendation.
+5. Write a dw template and your request, for example `design-debate Should this CLI keep its settings in a JSON file or in environment variables?`. Add `--unattended` when nobody will answer the team's questions; the team then decides each one by its recommendation.
 
 The conductor answers with the run id and the team. It then starts the team's sub-agents with `invoke_sub_agent`, several at once. When the run ends, it reports the status, the decisions and where the documents are.
+
+After every cdw update, run `dw host kiro` in the project again and start a new chat session with `dw`: the agents' instructions live in `.kiro/agents/`, and only `dw host` rewrites them.
 
 ### Claude Code
 
@@ -190,7 +234,9 @@ Every template runs in host mode. Try `design-debate` first: it changes no code.
 | `workflow-bus` is not connected | Run `dw host <host>` again in the project, with Node.js 20+ on your PATH. The server records that node, so a host started from the Dock finds it. |
 | Kiro: `dw` is not in the agent picker | Trust the workspace, and check that `.kiro/agents/dw.json` exists. |
 | Kiro: every bus call asks for approval | Trust the workspace. An untrusted one asks before every MCP tool call, even for tools in `autoApprove`. |
-| Kiro: the sub-agents run in the background, or one call starts twice | Turn Workflows off. |
+| Kiro: the sub-agents run in the background, or one call starts twice | Turn Workflows off, then start a new chat session with `dw`. |
+| Kiro: the `dw` agent makes a Kiro workflow (a recipe in `.kiro/workflows/`, or a background workflow run) instead of starting dw's sub-agents | The project has the agent files of cdw 0.2.1 or older: they called a dw run a workflow and gave the conductor every built-in tool. Update cdw, run `dw host kiro` again, turn Workflows off, and start a new chat session with `dw`. Delete the recipe it made in `.kiro/workflows/` if you do not want it. |
+| `dw_start` refuses: the project's dw files come from another version of cdw | cdw was updated, the project's files were not. Run `dw host <host>` in the project again (from a clone: `node <clone>/dist/dw/main.js host <host>`), then start a new session. A run already going on can still be resumed. |
 | A subagent ended without its result | dw starts it once more, with a note. If that fails too, it counts the call as failed, as it does for any agent that stops without a result. |
 | The conductor reports that the engine stopped | Ask it to resume: it calls `dw_start` with the run id. The engine's log is `.dw/runs/<run>/engine.log`. |
 | Windows: no `.kiro` folder, or the server does not start | Install with `install.ps1` ([Windows](#windows)). `install.sh` does not run there, and cdw before 0.2.1 wrote a server Windows cannot start. |
@@ -218,20 +264,13 @@ Then follow the steps of your host: [Kiro IDE](#kiro-ide), [Claude Code](#claude
 
 `irm | iex` needs no script execution policy. If you saved the file instead, run it with `powershell -ExecutionPolicy Bypass -File install.ps1 -HostName kiro`.
 
-### From a git clone
+### From a git clone on Windows
 
-The clone needs no build and no npm install: the programs are bundled, and node runs them from the clone.
+[From a git clone](#from-a-git-clone-macos-linux-windows) works on Windows as written, update included. On Windows:
 
-```powershell
-git clone https://github.com/dungtv0805/cdw.git $HOME\cdw
-cd C:\path\to\your\project
-node $HOME\cdw\dist\dw\main.js host kiro      # or: claude, codex
-```
-
-- Run the last line once in each project. In cmd, write `%USERPROFILE%` in place of `$HOME`.
+- In cmd, write `%USERPROFILE%` in place of `$HOME`.
 - Do not run `install.ps1` from the clone. It would install a second copy into `%USERPROFILE%\.cdw\app`, and Windows PowerShell's default execution policy refuses to run a script file.
-- The project's files point at the clone: `.kiro\settings\mcp.json` runs `$HOME\cdw\dist\dw\mcp.js`. Keep the clone where it is, or run the last line again after you move it.
-- **Update:** `git -C $HOME\cdw pull`, then restart `workflow-bus` in Kiro's MCP Servers view, or restart Kiro. Run `dw host` again only if you removed the Node version it wrote.
+- The project's files point at the clone: `.kiro\settings\mcp.json` runs `$HOME\cdw\dist\dw\mcp.js` with the node that ran `dw host`.
 - The repository's `.gitattributes` turns off line-ending conversion, so a clone holds the same bytes as the installer's archive.
 - A clone made before `.gitattributes` came in (cdw 0.2.0, or 0.2.1 before 2026-12-08) keeps its converted files after `git pull`, and a later pull can refuse to overwrite them. Run once, after the pull: `git -C $HOME\cdw rm -rq --cached .` then `git -C $HOME\cdw reset -q --hard`. Every tracked file is written again as published; untracked files stay.
 
@@ -261,9 +300,9 @@ Set them in the same window before the `irm` line, as `$env:NAME = 'value'`:
 | `CDW_REPO` | `dungtv0805/cdw` | GitHub repository to install from |
 | `CDW_ARCHIVE` | the GitHub archive of `CDW_REPO` at `CDW_REF` | a `.tar.gz` URL or a local file, for offline installs |
 
-### Update and uninstall
+### Update and uninstall on Windows
 
-- **Update:** run the install line again in a project. It replaces `%USERPROFILE%\.cdw\app`. Close the host first if Windows reports a file in use.
+- **Update:** run the install line again in a project. It replaces `%USERPROFILE%\.cdw\app` and runs `dw host` in that project. Close the host first if Windows reports a file in use. Then run `dw host <host>` in each of your other projects, and start a new session in the host.
 - **Uninstall:** `$env:CDW_UNINSTALL = '1'; irm https://raw.githubusercontent.com/dungtv0805/cdw/main/install.ps1 | iex`. It removes `%USERPROFILE%\.cdw\app`, `dw.cmd` and the PATH entry, and leaves your projects' files as they are.
 
 ### Troubleshooting on Windows
@@ -307,7 +346,11 @@ cd your-project && dw doctor       # dw doctor --json for scripts and CI
 
 ## Update and uninstall
 
-- **Update:** run the install command again. It replaces `~/.cdw/app` and keeps your projects' `.dw/` folders.
+- **Update:**
+  - install script: run the install command again. It replaces `~/.cdw/app` and keeps your projects' `.dw/` folders;
+  - plugin: see [As a Claude Code plugin](#as-a-claude-code-plugin-recommended);
+  - git clone: see [From a git clone](#from-a-git-clone-macos-linux-windows);
+  - Windows installer: see [Update and uninstall on Windows](#update-and-uninstall-on-windows).
 - **Uninstall:**
 
   ```bash
@@ -315,7 +358,7 @@ cd your-project && dw doctor       # dw doctor --json for scripts and CI
   ```
 
   It removes `~/.cdw/app`, the `dw` and `dw-bus` links, the user-level `/dw` commands, and the user-scope MCP server. It does not touch any project: delete a project's `.dw/`, its generated `.claude/workflows/dw-*.js` and its `workflow-bus` entry in `.mcp.json` yourself if you want them gone. The same goes for the files `dw host` wrote (listed under [Agent hosts](#agent-hosts-host-mode)).
-- **Host mode after an update:** run `dw host <host>` again in each project. Its files point at the installed `dw-mcp` and the node you ran it with.
+- **Host mode after an update:** run `dw host <host>` again in each project, then start a new session in the host. Its files point at the installed `dw-mcp` and the node you ran it with, and hold the agents' instructions of the version that wrote them. Until you run it, the conductor's `dw_start` refuses new runs and says so; a run already going on can still be resumed.
 
 ## Troubleshooting
 
