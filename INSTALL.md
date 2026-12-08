@@ -220,13 +220,19 @@ Then follow the steps of your host: [Kiro IDE](#kiro-ide), [Claude Code](#claude
 
 ### From a git clone
 
-`git pull` then updates cdw in place:
+The clone needs no build and no npm install: the programs are bundled, and node runs them from the clone.
 
 ```powershell
 git clone https://github.com/dungtv0805/cdw.git $HOME\cdw
 cd C:\path\to\your\project
-node $HOME\cdw\dist\dw\main.js host kiro
+node $HOME\cdw\dist\dw\main.js host kiro      # or: claude, codex
 ```
+
+- Run the last line once in each project. In cmd, write `%USERPROFILE%` in place of `$HOME`.
+- Do not run `install.ps1` from the clone. It would install a second copy into `%USERPROFILE%\.cdw\app`, and Windows PowerShell's default execution policy refuses to run a script file.
+- The project's files point at the clone: `.kiro\settings\mcp.json` runs `$HOME\cdw\dist\dw\mcp.js`. Keep the clone where it is, or run the last line again after you move it.
+- **Update:** `git -C $HOME\cdw pull`, then restart `workflow-bus` in Kiro's MCP Servers view, or restart Kiro. Run `dw host` again only if you removed the Node version it wrote.
+- The repository's `.gitattributes` turns off line-ending conversion, so a clone holds the same bytes as the installer's archive.
 
 ### What differs on Windows
 
