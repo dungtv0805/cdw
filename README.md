@@ -51,7 +51,7 @@ You get the direction, the spec, the plan, the commits and the review verdict. N
 ## Install
 
 Requirements:
-- macOS or Linux (on Windows, use WSL);
+- macOS or Linux. On Windows, [host mode](#host-mode-kiro-ide-codex-claude-code-subagents) installs from PowerShell, and the tmux mode needs WSL;
 - Node.js 20 or newer;
 - Claude Code, with **Dynamic workflows** enabled in `/config`.
 
@@ -125,6 +125,12 @@ Install the CLI and wire the project for its host in one line. Run it from insid
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/dungtv0805/cdw/main/install.sh | bash -s -- --host kiro    # or: claude, codex
+```
+
+On Windows, in PowerShell, from inside the project:
+
+```powershell
+$env:CDW_HOST = 'kiro'; irm https://raw.githubusercontent.com/dungtv0805/cdw/main/install.ps1 | iex    # or: claude, codex
 ```
 
 With `dw` already installed, `dw host kiro` (or `claude`, `codex`) in the project does the same.

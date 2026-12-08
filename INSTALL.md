@@ -2,7 +2,7 @@
 
 ## Requirements
 
-- macOS or Linux (on Windows, use WSL)
+- macOS or Linux. On Windows, host mode (Kiro IDE, Claude Code, Codex) installs from PowerShell: see [Windows](#windows). The tmux mode (`/dw`) needs WSL there.
 - Node.js 20 or newer, with npm
 - Claude Code, with **Dynamic workflows** enabled in `/config` (without it Claude Code has no `Workflow` tool)
 - `curl` and `tar` for the install script (not needed for the plugin)
@@ -110,6 +110,12 @@ curl -fsSL https://raw.githubusercontent.com/dungtv0805/cdw/main/install.sh | ba
 dw host kiro
 ```
 
+On Windows, in PowerShell (details in [Windows](#windows)):
+
+```powershell
+$env:CDW_HOST = 'kiro'; irm https://raw.githubusercontent.com/dungtv0805/cdw/main/install.ps1 | iex    # or: claude, codex
+```
+
 - `--host` installs the CLI as `--scope none` does. Add `--scope user` or `--scope project` to get the `/dw` commands as well.
 - It then runs `dw host <host>` in the current directory. Run it in each project, and again after an update.
 - `dw host` adds its server to an existing MCP configuration and leaves the other servers as they are.
@@ -187,6 +193,81 @@ Every template runs in host mode. Try `design-debate` first: it changes no code.
 | Kiro: the sub-agents run in the background, or one call starts twice | Turn Workflows off. |
 | A subagent ended without its result | dw starts it once more, with a note. If that fails too, it counts the call as failed, as it does for any agent that stops without a result. |
 | The conductor reports that the engine stopped | Ask it to resume: it calls `dw_start` with the run id. The engine's log is `.dw/runs/<run>/engine.log`. |
+| Windows: no `.kiro` folder, or the server does not start | Install with `install.ps1` ([Windows](#windows)). `install.sh` does not run there, and cdw before 0.2.1 wrote a server Windows cannot start. |
+
+## Windows
+
+On Windows cdw runs in host mode: a team runs on the subagents of Kiro IDE, Claude Code or Codex. The tmux mode (`/dw`, `dw run`) needs macOS, Linux or WSL.
+
+Requirements: Windows 10 (1803 or newer) or 11, Node.js 20 or newer (the nodejs.org installer, nvm-windows, fnm, Volta or Scoop), and the agent host.
+
+### Install
+
+Open PowerShell (not cmd) in your project folder and run:
+
+```powershell
+$env:CDW_HOST = 'kiro'; irm https://raw.githubusercontent.com/dungtv0805/cdw/main/install.ps1 | iex    # or: claude, codex
+```
+
+The installer:
+- puts cdw into `%USERPROFILE%\.cdw\app` (the programs are bundled: no npm install);
+- writes `dw.cmd` into `%USERPROFILE%\.cdw\bin` and adds that folder to your user PATH, so new windows find `dw`;
+- runs `dw host <host>` in the current folder. The files land in the project, for example `.kiro\settings\mcp.json` and `.kiro\agents\` for Kiro, never in your user folder.
+
+Then follow the steps of your host: [Kiro IDE](#kiro-ide), [Claude Code](#claude-code) or [Codex](#codex-experimental). For another project, open a new PowerShell window in it and run `dw host kiro`.
+
+`irm | iex` needs no script execution policy. If you saved the file instead, run it with `powershell -ExecutionPolicy Bypass -File install.ps1 -HostName kiro`.
+
+### From a git clone
+
+`git pull` then updates cdw in place:
+
+```powershell
+git clone https://github.com/dungtv0805/cdw.git $HOME\cdw
+cd C:\path\to\your\project
+node $HOME\cdw\dist\dw\main.js host kiro
+```
+
+### What differs on Windows
+
+Windows cannot run the `sh` launchers in `bin/`, so the server entry runs node with the server's bundle:
+
+```json
+"workflow-bus": {
+  "command": "C:\\Program Files\\nodejs\\node.exe",
+  "args": ["C:\\Users\\you\\.cdw\\app\\dist\\dw\\mcp.js"],
+  "env": { "DW_PROJECT": "C:\\path\\to\\your\\project", "DW_HOME": "C:\\path\\to\\your\\project\\.dw", "DW_HOST": "kiro" }
+}
+```
+
+The node is the one that ran `dw host`. With fnm, it is the version's own `node.exe`, not the link fnm makes for one window. If you remove that Node version, run `dw host <host>` again. The server starts the engine the same way: node with `dist\dw\main.js`, in the background, with no window.
+
+### Options
+
+Set them in the same window before the `irm` line, as `$env:NAME = 'value'`:
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `CDW_HOST` | none | `kiro`, `claude` or `codex`: wire the current folder (`-HostName` wins) |
+| `CDW_HOME` | `%USERPROFILE%\.cdw` | install folder |
+| `CDW_REF` | `main` | branch or tag to install |
+| `CDW_REPO` | `dungtv0805/cdw` | GitHub repository to install from |
+| `CDW_ARCHIVE` | the GitHub archive of `CDW_REPO` at `CDW_REF` | a `.tar.gz` URL or a local file, for offline installs |
+
+### Update and uninstall
+
+- **Update:** run the install line again in a project. It replaces `%USERPROFILE%\.cdw\app`. Close the host first if Windows reports a file in use.
+- **Uninstall:** `$env:CDW_UNINSTALL = '1'; irm https://raw.githubusercontent.com/dungtv0805/cdw/main/install.ps1 | iex`. It removes `%USERPROFILE%\.cdw\app`, `dw.cmd` and the PATH entry, and leaves your projects' files as they are.
+
+### Troubleshooting on Windows
+
+| Problem | Fix |
+|---------|-----|
+| `irm` or `iex` is not recognized | You are in cmd: open PowerShell. |
+| `Node.js 20 or newer is required` | Install Node.js, then open a new window, so it is on PATH. |
+| `dw` is not recognized | Open a new window: the PATH change reaches new windows only. |
+| Kiro: `workflow-bus` fails to start | Open the Output panel and pick **Kiro - MCP Logs**. Check that `command` and `args` in `.kiro\settings\mcp.json` exist, then run `dw host kiro` again. Kiro's logs are in `%APPDATA%\Kiro\logs`. |
+| `could not replace ...\.cdw\app` | A host still runs the old server: close it and run the installer again. |
 
 ## From a tarball
 
