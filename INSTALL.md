@@ -233,6 +233,7 @@ node $HOME\cdw\dist\dw\main.js host kiro      # or: claude, codex
 - The project's files point at the clone: `.kiro\settings\mcp.json` runs `$HOME\cdw\dist\dw\mcp.js`. Keep the clone where it is, or run the last line again after you move it.
 - **Update:** `git -C $HOME\cdw pull`, then restart `workflow-bus` in Kiro's MCP Servers view, or restart Kiro. Run `dw host` again only if you removed the Node version it wrote.
 - The repository's `.gitattributes` turns off line-ending conversion, so a clone holds the same bytes as the installer's archive.
+- A clone made before `.gitattributes` came in (cdw 0.2.0, or 0.2.1 before 2026-12-08) keeps its converted files after `git pull`, and a later pull can refuse to overwrite them. Run once, after the pull: `git -C $HOME\cdw rm -rq --cached .` then `git -C $HOME\cdw reset -q --hard`. Every tracked file is written again as published; untracked files stay.
 
 ### What differs on Windows
 
@@ -274,6 +275,7 @@ Set them in the same window before the `irm` line, as `$env:NAME = 'value'`:
 | `dw` is not recognized | Open a new window: the PATH change reaches new windows only. |
 | Kiro: `workflow-bus` fails to start | Open the Output panel and pick **Kiro - MCP Logs**. Check that `command` and `args` in `.kiro\settings\mcp.json` exist, then run `dw host kiro` again. Kiro's logs are in `%APPDATA%\Kiro\logs`. |
 | `could not replace ...\.cdw\app` | A host still runs the old server: close it and run the installer again. |
+| `git pull` in the clone: `Your local changes to the following files would be overwritten` | The clone holds files with Windows line endings from before `.gitattributes`, or files edited in it. Run `git -C $HOME\cdw rm -rq --cached .` then `git -C $HOME\cdw reset -q --hard` (it discards edits made in the clone; untracked files stay), then pull again. |
 
 ## From a tarball
 
