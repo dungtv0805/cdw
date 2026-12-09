@@ -164,28 +164,27 @@ The files `dw host` writes hold this machine's paths: the installed `dw-mcp`, th
 
 ### Kiro IDE
 
-**Words used here.** A *dw template* (`design-debate`, `feature-delivery`, …; the README calls them workflow templates) is a team process that dw defines, and a *dw run* is one run of it by the dw engine, with its files in `.dw/runs/<run>/`. Neither is a **Kiro workflow**: Kiro's Workflows feature runs recipes of its own (`.kiro/workflows/`) in the background, and dw does not use it. The `dw` agent is told so, and it has no tool that writes files or runs a Kiro workflow.
+**Words used here.** A *dw template* (`design-debate`, `feature-delivery`, …; the README calls them workflow templates) is a team process that dw defines, and a *dw run* is one run of it by the dw engine, with its files in `.dw/runs/<run>/`. In Kiro, each agent of the team runs as a **Kiro workflow** of one agent: the `dw` agent starts it with `run_workflow` on `agent://dw-member`, and you follow it under **Workflows** above the chat. A dw template is not a Kiro workflow recipe: the dw engine decides every step, so the `dw` agent writes no recipe in `.kiro/workflows/` and starts no sub-agent.
 
 `dw host kiro` writes:
 
 | File | What it is |
 |------|------------|
 | `.kiro/settings/mcp.json` | The `workflow-bus` server: dw's MCP server, despite its name not a Kiro workflow. Every dw tool is in `autoApprove`. `requestTimeout` is long enough for a subagent that waits on the bus for minutes (Kiro's default is 120 s per call). |
-| `.kiro/agents/dw.json` | The conductor, a custom agent. Its tools: Kiro's read tools, `invoke_sub_agent` and the dw tools. |
-| `.kiro/agents/dw-member.json` | The agent every member of the team runs as. Its tools: Kiro's read, write, shell and web tools and the dw tools; it starts no sub-agents. |
+| `.kiro/agents/dw.json` | The conductor, a custom agent. Its tools: Kiro's built-in tools without those that write, run commands, fetch, start sub-agents, change a workflow or make a hook (`excludedTools`), so it reads and starts the team's agents with `run_workflow`; and the dw tools. |
+| `.kiro/agents/dw-member.json` | The agent every member of the team runs as, one Kiro workflow run per call. Its tools: Kiro's read, write, shell and web tools and the dw tools; it starts no agent. |
 | `.kiro/agents/dw-navigator.json` | The read-only reviewer of the delivery templates: read and shell tools only. |
 
 Then:
 
 1. Open the folder in Kiro and **trust** it. An untrusted workspace does not load its custom agents or its MCP configuration, and asks before every MCP tool call. An open window picks up the new files on its own, between two turns.
 2. In the Kiro panel, the **MCP Servers** view shows `workflow-bus` as connected. Saving `.kiro/settings/mcp.json` (Cmd+S) reconnects it.
-3. Keep Kiro's **Workflows** off for this workspace: in Workspace Configuration > Workflows, leave *Enable workflows* off. They are off until you turn them on, and a change applies to new chat sessions.
-   - With workflows on, Kiro runs a custom agent it delegates to as a background workflow run.
-   - The conductor needs its sub-agents to run within its turn. That is how Kiro runs them with workflows off: in parallel, with the main agent waiting until all of them complete.
+3. Turn Kiro's **Workflows** on for this workspace: in Workspace Configuration > Workflows, turn on *Enable workflows*, then start a new chat session (a change applies to new sessions). Each agent of the team runs as a Kiro workflow; without Workflows the `dw` agent cannot start one, and tells you so.
 4. In the chat, click the agent name (for example "Default") at the bottom of the chat input to open the agent picker, and pick **dw**. The switch applies to the current session from your next message.
 5. Write a dw template and your request, for example `design-debate Should this CLI keep its settings in a JSON file or in environment variables?`. Add `--unattended` when nobody will answer the team's questions; the team then decides each one by its recommendation.
+6. If Kiro asks you to approve a workflow (a permission card), choose **Always allow**, so that the team's next agents start without asking.
 
-The conductor answers with the run id and the team. It then starts the team's sub-agents with `invoke_sub_agent`, several at once. When the run ends, it reports the status, the decisions and where the documents are.
+The conductor answers with the run id and the team. It then starts each batch of the team's agents as Kiro workflow runs, several at once: follow them under **Workflows** above the chat, where a step's tab shows that agent's session. The `dw` chat stays busy while the team works, and the team's questions for you come back there. When the run ends, it reports the status, the decisions and where the documents are.
 
 After every cdw update, run `dw host kiro` in the project again and start a new chat session with `dw`: the agents' instructions live in `.kiro/agents/`, and only `dw host` rewrites them.
 
@@ -234,8 +233,9 @@ Every template runs in host mode. Try `design-debate` first: it changes no code.
 | `workflow-bus` is not connected | Run `dw host <host>` again in the project, with Node.js 20+ on your PATH. The server records that node, so a host started from the Dock finds it. |
 | Kiro: `dw` is not in the agent picker | Trust the workspace, and check that `.kiro/agents/dw.json` exists. |
 | Kiro: every bus call asks for approval | Trust the workspace. An untrusted one asks before every MCP tool call, even for tools in `autoApprove`. |
-| Kiro: the sub-agents run in the background, or one call starts twice | Turn Workflows off, then start a new chat session with `dw`. |
-| Kiro: the `dw` agent makes a Kiro workflow (a recipe in `.kiro/workflows/`, or a background workflow run) instead of starting dw's sub-agents | The project has the agent files of cdw 0.2.1 or older: they called a dw run a workflow and gave the conductor every built-in tool. Update cdw, run `dw host kiro` again, turn Workflows off, and start a new chat session with `dw`. Delete the recipe it made in `.kiro/workflows/` if you do not want it. |
+| Kiro: the `dw` agent says it has no `run_workflow` tool | Turn Workflows on (Workspace Configuration > Workflows > *Enable workflows*), then start a new chat session with `dw`. |
+| Kiro: the `dw` agent writes a recipe in `.kiro/workflows/`, or starts the team as sub-agents | The project has the agent files of an older cdw: 0.2.1 told the conductor to run "the workflow" of a template, 0.2.2 started sub-agents. Update cdw, run `dw host kiro` again, turn Workflows on, and start a new chat session with `dw`. Delete the recipe it wrote if you do not want it. |
+| Kiro: a team agent's run waits for you (*Needs input*) | The agent asked you through Kiro instead of through its team. Answer in its step's tab, or stop that run: the `dw` agent tells dw it ended, and dw starts that call again. |
 | `dw_start` refuses: the project's dw files come from another version of cdw | cdw was updated, the project's files were not. Run `dw host <host>` in the project again (from a clone: `node <clone>/dist/dw/main.js host <host>`), then start a new session. A run already going on can still be resumed. |
 | A subagent ended without its result | dw starts it once more, with a note. If that fails too, it counts the call as failed, as it does for any agent that stops without a result. |
 | The conductor reports that the engine stopped | Ask it to resume: it calls `dw_start` with the run id. The engine's log is `.dw/runs/<run>/engine.log`. |

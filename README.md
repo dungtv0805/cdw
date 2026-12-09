@@ -6,7 +6,7 @@ cdw turns Claude Code into a team. Plain subagents work alone and never see each
 
 It runs as a background *dynamic workflow* inside Claude Code. No API key and no SDK: every agent is Claude Code itself, with your skills, your tools and your permissions.
 
-It also runs in other agent hosts. In **host mode** the team runs as the subagents of the session you already have open, in **Kiro IDE**, **Codex** or **Claude Code**, with no tmux: see [Host mode](#host-mode-kiro-ide-codex-claude-code-subagents).
+It also runs in other agent hosts. In **host mode** the team runs inside the agent host you already have open, with no tmux: as Kiro workflows in **Kiro IDE**, as the subagents of your session in **Codex** or **Claude Code**: see [Host mode](#host-mode-kiro-ide-codex-claude-code-subagents).
 
 ```text
 /cdw:dw feature-delivery Add a --json flag to the doctor command
@@ -119,7 +119,7 @@ Use one method per machine. Both work side by side, but you would get two sets o
 
 ### Host mode: Kiro IDE, Codex, Claude Code subagents
 
-In host mode the agents of a run are the subagents of the session you have open in an agent host. The dw engine runs in the background and decides every step (phases, rounds, reviews, gates). The host's main session, the *conductor*, starts the subagents it names and brings you the team's questions. The subagents talk to each other on the `workflow-bus` MCP server, and the documents land in `.dw/runs/<run>/artifacts/`.
+In host mode the agents of a run are started by the session you have open in an agent host: as its subagents in Claude Code and Codex, as Kiro workflows of one agent each in Kiro IDE. The dw engine runs in the background and decides every step (phases, rounds, reviews, gates). The host's main session, the *conductor*, starts the agents it names and brings you the team's questions. The agents talk to each other on the `workflow-bus` MCP server, and the documents land in `.dw/runs/<run>/artifacts/`.
 
 Install the CLI and wire the project for its host in one line. Run it from inside the project (a git repository):
 
@@ -137,7 +137,7 @@ With `dw` already installed, `dw host kiro` (or `claude`, `codex`) in the projec
 
 | Host | Then | Status |
 |------|------|--------|
-| Kiro IDE | open and trust the folder, keep Kiro's Workflows off (a dw template is not a Kiro workflow), click the agent name at the bottom of the chat input, pick `dw`, write a dw template and a question: `design-debate <question>` | new, built on Kiro's documented agent and MCP settings |
+| Kiro IDE | open and trust the folder, turn Kiro's Workflows on (each agent of the team runs as a Kiro workflow) and start a new chat, click the agent name at the bottom of the chat input, pick `dw`, write a dw template and a question: `design-debate <question>` | new, built on Kiro's documented agent and MCP settings |
 | Claude Code | in a new session: `/dw-host design-debate <question>` | tested end to end |
 | Codex | ask Codex: `run dw design-debate <question>` | experimental: not tested yet |
 
@@ -252,7 +252,7 @@ The `dw` CLI is on your `PATH` with the install script. With the plugin, it live
 | `dw doctor [--json] [--context]` | check the setup of the current project; `--context` checks `.claude/context/` health |
 | `dw setup` | install `/dw` for every project (the installer runs it) |
 | `dw init [--scaffold]` | wire only the current project; `--scaffold` generates draft context files |
-| `dw host <claude\|kiro\|codex>` | wire the current project for host mode: the team runs as that host's own subagents |
+| `dw host <claude\|kiro\|codex>` | wire the current project for host mode: the team runs as that host's own subagents (in Kiro, as Kiro workflows) |
 
 ## Project configuration
 
