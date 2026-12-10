@@ -188,7 +188,7 @@ To start from a document you already have, for example a spec, say where it is: 
 ```text
  you ──chat──► Claude Code ──/dw──► dw prepare ──► Workflow tool (background)
                 ▲    │                                   │  fixed phases, decided by the script
-                │    │ bus_reply                         ▼
+                │    │ dw reply                          ▼
          dw watch    │            Explore ─► Debate ─► Decide ─► Spec ─► Plan ─► Execute ─► Review
      (wakes Claude   │            agent ◄──► agent ◄──► agent   (multicast, fan-in, ask/reply)
       when the team  ▼                   └── Liaison ── bus_ask ──► you

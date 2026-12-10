@@ -341,7 +341,8 @@ cd your-project && dw doctor       # dw doctor --json for scripts and CI
 `dw doctor` checks four things:
 - `workflow-bus` is registered, for this project or for every project;
 - the project's store (`.dw`) exists or can be created on the first run;
-- the templates load;
+- the templates load, and every bus call their text writes out (`mcp__workflow-bus__bus_…({…})`) takes what the bus
+  accepts (a wrong one is a `!` warning, not a failure);
 - the bus store works.
 
 ## Update and uninstall
@@ -369,6 +370,7 @@ cd your-project && dw doctor       # dw doctor --json for scripts and CI
 | no `Workflow` tool | enable **Dynamic workflows** in `/config` |
 | `workflow-bus` tools missing | `claude mcp list` should list it; reconnect it with `/mcp`; re-register with the command `dw setup` prints |
 | `dw doctor` reports a problem | follow the `Fix:` line under the failed check |
+| `dw doctor` warns (`!`) about a bus call in a template | the template writes out a call the bus refuses, for example one without `runId` or with a parameter the tool does not take; the warning names the file, the place in it and the problem. Correct the call in the template; runs still start, but an agent that copies that call gets an error |
 | agents stop at permission prompts | background agents need permission to edit files and run commands; use a permission mode that allows them |
 
 ## Building from source (maintainers)

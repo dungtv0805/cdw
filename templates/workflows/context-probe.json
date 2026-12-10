@@ -30,7 +30,7 @@
     }
   ],
   "texts": {
-    "probe-rules": "This repository is read here, not changed: run only commands that read (ls, cat, grep, find, git log, git show); never build, install, start, change, stage or commit anything. Answer only the questions the brief gives your member id, in their order, each as a numbered paragraph of your summary: the answer, then the files it rests on (paths from the repository root). Say 'not found' rather than guess. The project's pages listed under Context may help: check what you take from one against the code."
+    "probe-rules": "This repository is read here, not changed: run only commands that read (ls, cat, grep, find, git log, git show); never build, install, start, change, stage or commit anything. Answer only the questions the brief gives your bus id, in their order, each as a numbered paragraph of your summary: the answer, then the files it rests on (paths from the repository root). Say 'not found' rather than guess. The project's pages listed under Context may help: check what you take from one against the code."
   },
   "context": {
     "L0": [
@@ -54,7 +54,7 @@
       "kind": "task",
       "id": "answer",
       "title": "Answer",
-      "goal": "Answer the questions the brief gives your member id from the project's code, following text:probe-rules.",
+      "goal": "Answer the questions the brief gives your bus id from the project's code, following text:probe-rules.",
       "participants": [
         "Prober1",
         "Prober2",
